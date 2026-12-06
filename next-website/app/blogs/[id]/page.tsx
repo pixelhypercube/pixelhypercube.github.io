@@ -7,7 +7,8 @@ import { content, getCurrWindowSizeIndex } from "@/app/globals";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AArrowDown, AArrowUp, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon } from "lucide-react";
+import { AArrowDown, AArrowUp, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, WindArrowDown } from "lucide-react";
+import { helperFns } from "../helpers";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -23,6 +24,7 @@ const downloadFile = (content: string, filename: string, mimeType: string) => {
 interface BlogButtonProps<T extends unknown[] = []> {
     // title?:string
     icons?:React.ReactNode | React.ReactNode[]; // if array, map icon to array
+    title?: string | string[]; // if array, map title (string) to array
     currValue?:number; 
     callback:(...args: T) => void;
     callbackArgs:T;
@@ -33,6 +35,7 @@ interface BlogButtonProps<T extends unknown[] = []> {
 }
 function BlogButton<T extends unknown[]>({
     icons,
+    title,
     currValue = 0,
     callback,
     callbackArgs,
@@ -41,9 +44,59 @@ function BlogButton<T extends unknown[]>({
     currentTheme,
     transitionClasses
 }: BlogButtonProps<T>) {
+
+    const [mouseX, setMouseX] = useState(0);
+    const [mouseY, setMouseY] = useState(0);
+    const [isHovering, setIsHovering] = useState(false);
+
+    // DETECT WHETHER DEVICE IS TOUCHSCREEN OR NOT
+    const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(pointer: coarse)');
+        setIsTouchDevice(mediaQuery.matches);
+
+        const handler = (e: MediaQueryListEvent) => setIsTouchDevice(e.matches);
+        mediaQuery.addEventListener('change', handler);
+        return () => mediaQuery.removeEventListener('change', handler);
+    }, []);
+    
     return (
         !isHidden && 
-        <button disabled={isDisabled} className={`${currentTheme==="D" ? "bg-stone-700 text-stone-300" : "bg-stone-300 text-stone-700"} w-10 h-10 flex items-center justify-center rounded-2xl ${transitionClasses}`} onClick={() => callback(...callbackArgs)}>
+        <button disabled={isDisabled} 
+        onMouseEnter={() => setIsHovering(true)}
+        onMouseLeave={() => setIsHovering(false)}
+        onMouseMove={(e)=>{
+            const rect = e?.currentTarget?.getBoundingClientRect();
+            setMouseX(e.clientX-rect.x);
+            setMouseY(e.clientY-rect.y);
+        }}
+        
+        className={`${currentTheme==="D" ? "bg-stone-700 text-stone-300" : "bg-stone-300 text-stone-700"} w-10 h-10 flex items-center justify-center rounded-full ${transitionClasses} relative`} onClick={() => callback(...callbackArgs)}>
+            
+            {/* WINDOW COMPONENT UPON HOVERING */}
+
+            {title && !isTouchDevice && <div className={`absolute pointer-events-none
+            border border-stone-300
+            bg-black/80
+            rounded-2xl
+            p-2
+            text-xs
+            z-96
+            shadow-black
+            shadow-md
+            transition-opacity duration-200
+            `}
+            style={{
+                left:`${mouseX}px`,
+                top:`${mouseY}px`,
+                opacity: isHovering ? 1 : 0,
+                transform: "translate(10px, 10px)",
+            }}
+            >
+                {Array.isArray(title) ? title[currValue] : title}
+            </div>}
+            
             {Array.isArray(icons) ? icons[currValue] : icons}
         </button>
     );
@@ -97,7 +150,7 @@ export default function BlogPiece() {
         
         return () => window.removeEventListener("resize", handleResize);
     },[]);
-
+        
     // APPLY DATA-THEME AND DARK CLASS TO DOCUMENT ROOT
     useEffect(() => {
         if (currentTheme === "D") {
@@ -114,6 +167,9 @@ export default function BlogPiece() {
     const blogInfo = blogsList[id];
 
     const {title, blogTextHTML, imgThumbnailURL} = blogInfo;
+
+    // READING TIME
+    const readingTime = helperFns.calcReadingTime(blogTextHTML);
 
     if (!blogInfo) return (<div>
         <h1>Sorry! We are unable to load the blog!</h1>
@@ -143,19 +199,36 @@ export default function BlogPiece() {
                 currentPos="blog"
                 ref={navbarRef}
             />
-            <div className="relative z-10 pt-24">
-                <header style={{
-                    backgroundImage:`url(${imgThumbnailURL})`,
-                }}>
-
+            <div className="relative z-10">
+                <header className="relative flex items-end p-8 min-h-80">
+                    {/* image overlay */}
+                    <div 
+                    className="absolute inset-0 -z-20  bg-cover bg-center"
+                    style={{backgroundImage:`url(${imgThumbnailURL})`}}
+                    ></div>
+                    {/* gradient overlay */}
+                    <div 
+                    className="absolute inset-0 -z-10
+                    bg-linear-to-t
+                    from-stone-900 via-stone-900/50 to-stone-900/10"
+                    ></div>
+                    <div>
+                        <p>{readingTime[0]} - {readingTime[1]} mins read</p>
+                        <h1 className="m-0">{title}</h1>
+                    </div>
                 </header>
-                <main className={`mx-${isNarrow ? "80" : "40"} ${transitionClasses}`}>
+                <main
+                style={{
+                    marginLeft:!isNarrow || getCurrWindowSizeIndex(windowSize)<3 ? "10vw" : "20vw",
+                    marginRight:!isNarrow || getCurrWindowSizeIndex(windowSize)<3 ? "10vw" : "20vw",
+                }}
+                className={`${transitionClasses} mb-12`}>
                     {/* HEADER */}
                     <div className="">
-                        <h1 className="text-4xl">{title}</h1>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 mt-4">
                             <BlogButton
                                 icons={[<ChevronsRightLeft size={24}/>, <ChevronsLeftRight size={24}/>]}
+                                title={["Narrow","Widen"]}
                                 currValue={isNarrow===false ? 0 : 1}
                                 callback={setIsNarrow}
                                 callbackArgs={[!isNarrow]}
@@ -164,11 +237,23 @@ export default function BlogPiece() {
                                 transitionClasses={transitionClasses}
                                 currentTheme={currentTheme}
                             />
-                            <BlogButton
-                                icons={<AArrowDown size={24}/>}
+                            {/* for font */}
+                            {/* <BlogButton
+                                icons={<Text size={24}/>}
                                 currValue={fontSize}
                                 callback={setFontSize}
-                                callbackArgs={[fontSize+1]}
+                                callbackArgs={[fontSize-1]}
+                                isDisabled={fontSize<=0}
+                                isHidden={false}
+                                transitionClasses={transitionClasses}
+                                currentTheme={currentTheme}
+                            /> */}
+                            <BlogButton
+                                icons={<AArrowDown size={24}/>}
+                                title={"Enlargen Text"}
+                                currValue={fontSize}
+                                callback={setFontSize}
+                                callbackArgs={[fontSize-1]}
                                 isDisabled={fontSize<=0}
                                 isHidden={false}
                                 transitionClasses={transitionClasses}
@@ -176,23 +261,25 @@ export default function BlogPiece() {
                             />
                             <BlogButton
                                 icons={<AArrowUp size={24}/>}
+                                title={"Shrink Text"}
                                 currValue={fontSize}
                                 callback={setFontSize}
-                                callbackArgs={[fontSize-1]}
+                                callbackArgs={[fontSize+1]}
                                 isDisabled={fontSize>=2}
                                 isHidden={false}
                                 transitionClasses={transitionClasses}
                                 currentTheme={currentTheme}
                             />
                         </div>
+                        <hr className="border-stone-500 my-4"/>
                     </div>
-                    <div className={`text-[${fontSizeScale}rem]`}>
+                    <div style={{fontSize:`${fontSizeScale*1.2}rem`}}>
                         <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         components={{
                             // headings
                             h1: ({ children }) => (
-                                <h1 className="text-[3em] font-bold my-2 pb-1 border-b border-stone-500/30">
+                                <h1 className="text-[2.5em] font-bold my-2 pb-1 border-b border-stone-500/30">
                                     {children}
                                 </h1>
                             ),
@@ -200,16 +287,16 @@ export default function BlogPiece() {
                                 <h2 className="text-[2em] font-bold my-2">{children}</h2>
                             ),
                             h3: ({ children }) => (
-                                <h3 className="text-[1em] font-semibold my-1.5">{children}</h3>
+                                <h3 className="text-[1.75em] font-semibold my-1.5">{children}</h3>
                             ),
                             h4: ({ children }) => (
-                                <h4 className="text-[0.75em] font-semibold my-1">{children}</h4>
+                                <h4 className="text-[1.5em] font-semibold my-1">{children}</h4>
                             ),
                             h5: ({ children }) => (
-                                <h5 className="text-[0.5em] font-semibold my-1">{children}</h5>
+                                <h5 className="text-[1.25em] font-semibold my-1">{children}</h5>
                             ),
                             h6: ({ children }) => (
-                                <h6 className="text-[3em] font-medium my-0.5">{children}</h6>
+                                <h6 className="text-[1.1em] font-medium my-0.5">{children}</h6>
                             ),
 
                             // links
@@ -347,6 +434,31 @@ export default function BlogPiece() {
                                 <td className="px-4 py-3 border border-stone-500">
                                     {children}
                                 </td>
+                            ),
+                            ul: ({ children }) => (
+                                <ul className="my-4 ml-6 list-disc space-y-2 marker:text-stone-400">
+                                    {children}
+                                </ul>
+                            ),
+
+                            ol: ({ children }) => (
+                                <ol className="my-4 ml-6 list-decimal space-y-2 marker:text-stone-400">
+                                    {children}
+                                </ol>
+                            ),
+
+                            li: ({ children }) => (
+                                <li className="pl-1 leading-relaxed">
+                                    {children}
+                                </li>
+                            ),
+                            img: ({ src, alt }) => (
+                                <img
+                                    src={src}
+                                    alt={alt || ""}
+                                    className="my-6 w-full rounded-xl object-cover"
+                                    loading="lazy"
+                                />
                             ),
                         }}
                     >

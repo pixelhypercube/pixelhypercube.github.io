@@ -1466,11 +1466,16 @@ Thanks for stopping by and enjoy your stay!`,
         "blogs": {
             "header": "Blogs",
             "subheader": "Select a blog to read!",
+            "textDecorationItems":[
+                "My thoughts",
+                "<article>",
+                "What I'm up to..."
+            ],
             "blogsList": [
                 {
                     "title":"Reminiscing My Days as a Teen YT Content Creator",
 
-                    "blogTextHTML":`
+                    "blogTextHTML":`\
 Alright guys! I just realized that it's been 10+ years since I last published my YouTube video to the world! Looking back over my 2 year YouTube history, I have experienced the ups and downs of my YouTube journey, ever since I have uploaded my first video onto the platform at only 13 years of age — the age that I can be legal to post on YouTube independently. At the same time, these things have had a dramatic impact on my life and it taught me so many things at such a young age that I wouldn't have imagined I would pick up without it. Knowing that it was a thing that only some teens at the time had the privilege of expressing their 'creative' side of themselves through platforms like YouTube, there were numerous perks and challenges faced along the way.
 
 ### Why I decided to have a YT Channel
@@ -1503,6 +1508,8 @@ So after making this, I began to quickly make newer videos that range from vario
 However, after I had been uploading more speedcubing content onto my original channel, I realized a flaw that would make my subscribers and viewers confused — gaming (Minecraft/Agar.io) viewers might feel 'disappointed' whenever I upload a Rubik's Cube video, and vice versa. So, I made an announcement regarding the split of my channel from the original PixelHyperCube channel, where I made another separate channel, PixelHyperCuber, a safe haven for me to express my deep interest in speedcubing and twisty puzzle collecting. In that way, speedcubing viewers can easily flock over to PixelHyperCuber to experience and watch my speedcubing videos, while gaming viewers can still remain back on PixelHyperCube to watch my YouTube videos.
 
 #### PixelHyperCuber (PHCuber):
+
+![Editing my videos using Final Cut Pro X](/blogs/yt_editing.png)
 
 PixelHyperCuber (or PHCuber for short) is a YouTube channel that is dedicated to my interest in Rubik's Cubes and twisty puzzle collecting. Below is a summary of what my channel was about from my first channel's intro video I made back in 2016, which you can read from the script down below:
 
@@ -1587,8 +1594,10 @@ Now, that I'm currently doing an NTU Computer Science degree, the skills I picke
 Looking back, it was an awesome journey and I definitely enjoyed my time running PixelHyperCube and PixelHyperCuber. The greatest achievement I got was that I grew a micro-community of twisty puzzle and speedcube enthusiasts to my pages and that I have been recognized by a sizable number of people for the work I did. Even though I was definitely not very popular compared to the big YouTubers out there, I was proud that I was brave enough to share my unique passions to the world despite the subtle hostility that existed online. 
 
 Right now as I'm writing this blog, I'm still speedcubing, but I'm not the most competitive out there as I mainly do it as a hobby during my free time!
-                    `,
-                    "imgThumbnailURL":"./blogs/yt.png"
+
+> If you have read to this far you deserve my RESPECT!!! I just realized that this is much more long-winded than I thought it would be, because this was something that is personal to me and it was a big factor into shaping into who I am right now! But anyways, thanks for following through this journey with me!
+`,
+                    "imgThumbnailURL":"/blogs/yt.png"
 
                 }
             ] 
