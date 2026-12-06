@@ -150,6 +150,25 @@ import { BsTypescript } from "react-icons/bs"
 //     "SC2006": "Software Engineering",
 // }
 
+// number - min size
+export const getCurrWindowSizeLetter = (width: number) : string => {
+    if (width >= 1536) return "2xl";
+    if (width >= 1280) return "xl";
+    if (width >= 1024) return "lg";
+    if (width >= 768) return "md";
+    if (width >= 640) return "sm";
+    return "xs";
+}
+
+export const getCurrWindowSizeIndex = (width: number) : number => {
+    if (width >= 1536) return 5;
+    if (width >= 1280) return 4;
+    if (width >= 1024) return 3;
+    if (width >= 768) return 2;
+    if (width >= 640) return 1;
+    return 0;
+}
+
 export const skills : Record<any, any> = {
     "languages": [
         {
@@ -1458,9 +1477,11 @@ Alright guys! I just realized that it's been 10+ years since I last published my
 
 One of the main reasons why I wanted to run a YouTube channel was because I got deeply inspired by numerous YouTubers that I looked up to, such as DanTDM, CaptainSparklez, StampyLongHead and so many more, to the point where I initially wanted to make YouTube my career. Because of this, the process of me making a single YouTube video felt extremely enjoyable for me where I could not wait to share myself with the world. For my first ever gaming channel, I invented the name PixelHyperCube, where the words:
 
-- <b>Pixel</b> - Indicates my fascination with pixels and pixel art, 
-- <b>Hyper</b> -  Symbolizes my enthusiasm and my hyperactive personality as a kid, 
-- <b>Cube</b> - Acknowledges my fascination in things that are cubic, such as the cubes in Minecraft and Rubik's Cubes. From there, my YouTube journey took off.
+| Word | Meaning |
+| --------- | -------- |
+| **Pixel** | Indicates my fascination with pixels and pixel art |
+| **Hyper** |  Symbolizes my enthusiasm and my hyperactive personality as a kid |
+| **Cube** | Acknowledges my fascination in things that are cubic, such as the cubes in Minecraft and Rubik's Cubes. From there, my YouTube journey took off. |
 
 You might also think that I have invented a truly nerdy name related to hypercubes (a geometric shape that extends an idea of a square and a cube into n dimensions), but to be honest, I did not think about that at all. I just wanted to combine these 3 words into something that best describes me at the time.
 
@@ -1485,7 +1506,7 @@ However, after I had been uploading more speedcubing content onto my original ch
 
 PixelHyperCuber (or PHCuber for short) is a YouTube channel that is dedicated to my interest in Rubik's Cubes and twisty puzzle collecting. Below is a summary of what my channel was about from my first channel's intro video I made back in 2016, which you can read from the script down below:
 
-<blockquote><i>Hey guys, I'm PixelHyperCuber, also known as PHCuber. This channel is dedicated to speedcubers and people who would like to know more about cubing. I'm a speedcuber and I also love puzzle collecting. On this channel I usually do unboxings, reviews, tutorials and more fun stuff including solves from competitions. I usually post videos 1-2 times per week and it depends whether I'm free or not. If you have any questions or suggestions to improve on my channel you can leave it down below in the comments section in any of my videos. If you're finding me on social media you can like me on Facebook, follow me on Instagram and Twitter and the links to all of those will be in the description. If you really like my videos subscribe to stay tuned.</i></blockquote>
+> Hey guys, I'm PixelHyperCuber, also known as PHCuber. This channel is dedicated to speedcubers and people who would like to know more about cubing. I'm a speedcuber and I also love puzzle collecting. On this channel I usually do unboxings, reviews, tutorials and more fun stuff including solves from competitions. I usually post videos 1-2 times per week and it depends whether I'm free or not. If you have any questions or suggestions to improve on my channel you can leave it down below in the comments section in any of my videos. If you're finding me on social media you can like me on Facebook, follow me on Instagram and Twitter and the links to all of those will be in the description. If you really like my videos subscribe to stay tuned.
 
 So yeah, looking back at this particular script I made in mid-2016, I would say that it defined who I was at that certain period of time — I was very interested in sharing my passion in speedcubing and my fascination with twisty puzzles to the world by uploading YT videos and posting Rubik's Cube photos and videos on my IG page. The one thing that stood out to me at the time was that I explicitly stated that I accepted constructive feedback from viewers on how to improve my videos to further achieve my goal of increasing viewer satisfaction and retention —  the things I prioritized over the raw number of views and subscribers after making the rookie mistake of 'begging' for people to subscribe to my channel numerous times before. I will explain each category of the videos I uploaded onto my channel, alongside what so many other YouCubers (speedcubing/twisty puzzle YouTubers) did during that time.
 

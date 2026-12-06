@@ -66,7 +66,7 @@ interface NavbarCallbacks {
 }
 
 const getItemsLeft = (callbacks: NavbarCallbacks, selectedLanguage: string) : NavItemProps[] => [
-    { id: "home", type: "link", name: content[selectedLanguage]["navbar"]["home"], link: "/", stylized: true, imageUrl:`./logo_${selectedLanguage}.svg`, action: callbacks.setScrollPosHome }
+    { id: "home", type: "link", name: content[selectedLanguage]["navbar"]["home"], link: "/", stylized: true, imageUrl:`/logo_${selectedLanguage}.svg`, action: callbacks.setScrollPosHome }
 ];
 
 const getItemsCenter = (callbacks: NavbarCallbacks, selectedLanguage: string) : NavItemProps[] => [

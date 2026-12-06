@@ -46,11 +46,11 @@ export function BlogObj({
                     src={imgThumbnailURL}
                     alt={title}
                     loading="lazy"
-                    className="blog-card-img"
+                    className="blog-card-img rounded-t-2xl"
                 />
                 </div>
 
-                <div className="blog-card-body">
+                <div className="blog-card-body rounded-b-2xl bg-white/10 p-4">
                     <h3 className="blog-card-title">{title}</h3>
                     {snippet && <p className="blog-card-snippet">{snippet}</p>}
                     <span className="blog-card-cta">Read more &rarr;</span>

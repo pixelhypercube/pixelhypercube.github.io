@@ -3,11 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/app/components/LanguageContext";
 import Navbar from "@/app/components/Navbar";
-import { content } from "@/app/globals";
+import { content, getCurrWindowSizeIndex } from "@/app/globals";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Download } from "lucide-react";
+import { AArrowDown, AArrowUp, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon } from "lucide-react";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -20,6 +20,34 @@ const downloadFile = (content: string, filename: string, mimeType: string) => {
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
 };
+interface BlogButtonProps<T extends unknown[] = []> {
+    // title?:string
+    icons?:React.ReactNode | React.ReactNode[]; // if array, map icon to array
+    currValue?:number; 
+    callback:(...args: T) => void;
+    callbackArgs:T;
+    isDisabled:boolean;
+    isHidden:boolean;
+    currentTheme?:string;
+    transitionClasses?:string;
+}
+function BlogButton<T extends unknown[]>({
+    icons,
+    currValue = 0,
+    callback,
+    callbackArgs,
+    isDisabled,
+    isHidden,
+    currentTheme,
+    transitionClasses
+}: BlogButtonProps<T>) {
+    return (
+        !isHidden && 
+        <button disabled={isDisabled} className={`${currentTheme==="D" ? "bg-stone-700 text-stone-300" : "bg-stone-300 text-stone-700"} w-10 h-10 flex items-center justify-center rounded-2xl ${transitionClasses}`} onClick={() => callback(...callbackArgs)}>
+            {Array.isArray(icons) ? icons[currValue] : icons}
+        </button>
+    );
+}
 
 export default function BlogPiece() {
     const [id, setId] = useState(0); 
@@ -28,6 +56,12 @@ export default function BlogPiece() {
     const { selectedLanguage, setSelectedLanguage } = useLanguage();
     const [currentTheme, setCurrentTheme] = useState("D");
     const [layoutWidth, setLayoutWidth] = useState("N");
+
+    const [fontSize, setFontSize] = useState(1); // 0 - small, 1 - medium,  2 - large
+    const fontSizeScale = [0.875, 1, 1.125][fontSize];
+
+    const [isNarrow, setIsNarrow] = useState(false);
+    const [windowSize, setWindowSize] = useState(0);
 
     // REFS
     const containerRef = useRef<HTMLDivElement>(null);
@@ -50,6 +84,20 @@ export default function BlogPiece() {
         return () => mediaQuery.removeEventListener("change", handleChange);
     }, []);
 
+    // CHANGE THE DATA BASED ON CURR SCREEN WIDTH
+
+    useEffect(()=>{
+        setWindowSize(window.innerWidth); // set initial size
+
+        const handleResize = () => {
+            setWindowSize(window.innerWidth);
+        }
+
+        window.addEventListener("resize",handleResize);
+        
+        return () => window.removeEventListener("resize", handleResize);
+    },[]);
+
     // APPLY DATA-THEME AND DARK CLASS TO DOCUMENT ROOT
     useEffect(() => {
         if (currentTheme === "D") {
@@ -67,7 +115,9 @@ export default function BlogPiece() {
 
     const {title, blogTextHTML, imgThumbnailURL} = blogInfo;
 
-    if (!blogInfo) return (<div></div>);
+    if (!blogInfo) return (<div>
+        <h1>Sorry! We are unable to load the blog!</h1>
+    </div>);
 
     return (
         <div 
@@ -99,31 +149,67 @@ export default function BlogPiece() {
                 }}>
 
                 </header>
-                <main className="mx-40">
-                    <h1>{title}</h1>
-                    <ReactMarkdown
+                <main className={`mx-${isNarrow ? "80" : "40"} ${transitionClasses}`}>
+                    {/* HEADER */}
+                    <div className="">
+                        <h1 className="text-4xl">{title}</h1>
+                        <div className="flex gap-2">
+                            <BlogButton
+                                icons={[<ChevronsRightLeft size={24}/>, <ChevronsLeftRight size={24}/>]}
+                                currValue={isNarrow===false ? 0 : 1}
+                                callback={setIsNarrow}
+                                callbackArgs={[!isNarrow]}
+                                isDisabled={false}
+                                isHidden={getCurrWindowSizeIndex(windowSize)<3}
+                                transitionClasses={transitionClasses}
+                                currentTheme={currentTheme}
+                            />
+                            <BlogButton
+                                icons={<AArrowDown size={24}/>}
+                                currValue={fontSize}
+                                callback={setFontSize}
+                                callbackArgs={[fontSize+1]}
+                                isDisabled={fontSize<=0}
+                                isHidden={false}
+                                transitionClasses={transitionClasses}
+                                currentTheme={currentTheme}
+                            />
+                            <BlogButton
+                                icons={<AArrowUp size={24}/>}
+                                currValue={fontSize}
+                                callback={setFontSize}
+                                callbackArgs={[fontSize-1]}
+                                isDisabled={fontSize>=2}
+                                isHidden={false}
+                                transitionClasses={transitionClasses}
+                                currentTheme={currentTheme}
+                            />
+                        </div>
+                    </div>
+                    <div className={`text-[${fontSizeScale}rem]`}>
+                        <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         components={{
                             // headings
                             h1: ({ children }) => (
-                                <h1 className="text-xl font-bold my-2 pb-1 border-b border-stone-500/30">
+                                <h1 className="text-[3em] font-bold my-2 pb-1 border-b border-stone-500/30">
                                     {children}
                                 </h1>
                             ),
                             h2: ({ children }) => (
-                                <h2 className="text-lg font-bold my-2">{children}</h2>
+                                <h2 className="text-[2em] font-bold my-2">{children}</h2>
                             ),
                             h3: ({ children }) => (
-                                <h3 className="text-base font-semibold my-1.5">{children}</h3>
+                                <h3 className="text-[1em] font-semibold my-1.5">{children}</h3>
                             ),
                             h4: ({ children }) => (
-                                <h4 className="text-sm font-semibold my-1">{children}</h4>
+                                <h4 className="text-[0.75em] font-semibold my-1">{children}</h4>
                             ),
                             h5: ({ children }) => (
-                                <h5 className="text-xs font-semibold my-1">{children}</h5>
+                                <h5 className="text-[0.5em] font-semibold my-1">{children}</h5>
                             ),
                             h6: ({ children }) => (
-                                <h6 className="text-xs font-medium my-0.5">{children}</h6>
+                                <h6 className="text-[3em] font-medium my-0.5">{children}</h6>
                             ),
 
                             // links
@@ -228,10 +314,62 @@ export default function BlogPiece() {
                                     {children}
                                 </blockquote>
                             ),
+                            
+                            b: ({ children }) => (
+                                <b>{children}</b>
+                            ),
+                            table: ({ children }) => (
+                                <table className="overflow-x-auto my-4 text-left border border-stone-500 rounded-2xl">
+                                    {children}
+                                </table>
+                            ),
+                            thead: ({ children }) => (
+                                <thead className={`${currentTheme==="D" ? "bg-stone-800" : "bg-stone-200"}`}>
+                                    {children}
+                                </thead>
+                            ),
+                            tbody: ({ children }) => (
+                                <tbody>
+                                    {children}
+                                </tbody>
+                            ),
+                            tr: ({ children }) => (
+                                <tr className="hover:bg-stone-500/10">
+                                    {children}
+                                </tr>
+                            ),
+                            th: ({ children }) => (
+                                <th className="px-4 py-3 font-bold border border-stone-500">
+                                    {children}
+                                </th>
+                            ),
+                            td: ({ children }) => (
+                                <td className="px-4 py-3 border border-stone-500">
+                                    {children}
+                                </td>
+                            ),
                         }}
                     >
                         {blogTextHTML}
+                        {/* {`
+# Heading 1
+
+## Heading 2
+
+This is **bold**, this is *italic*, and this is ~~strikethrough~~.
+
+- First item
+- Second item
+- Third item
+
+> This is a blockquote.
+
+\`inline code\`
+
+[Google](https://google.com)
+    `} */}
                     </ReactMarkdown>
+                    </div>
                 </main>
             </div>
         </div>
