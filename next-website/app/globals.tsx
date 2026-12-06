@@ -1595,7 +1595,7 @@ Looking back, it was an awesome journey and I definitely enjoyed my time running
 
 Right now as I'm writing this blog, I'm still speedcubing, but I'm not the most competitive out there as I mainly do it as a hobby during my free time!
 
-> If you have read to this far you deserve my RESPECT!!! I just realized that this is much more long-winded than I thought it would be, because this was something that is personal to me and it was a big factor into shaping into who I am right now! But anyways, thanks for following through this journey with me!
+> If you have read this far, you deserve my RESPECT! I just realized this turned out much longer than I thought it would, mostly because this was something personal to me and a big factor in shaping who I am right now. Thanks for following through this journey with me!
 `,
                     "imgThumbnailURL":"/blogs/yt.png"
 
