@@ -200,7 +200,7 @@ export default function BlogPiece() {
                 ref={navbarRef}
             />
             <div className="relative z-10">
-                <header className="relative flex items-end p-8 min-h-80">
+                <header className="relative flex items-end px-8 min-h-100">
                     {/* image overlay */}
                     <div 
                     className="absolute inset-0 -z-20  bg-cover bg-center"
@@ -208,13 +208,19 @@ export default function BlogPiece() {
                     ></div>
                     {/* gradient overlay */}
                     <div 
-                    className="absolute inset-0 -z-10
+                    className={
+                        `absolute inset-0 -z-10
                     bg-linear-to-t
-                    from-stone-900 via-stone-900/50 to-stone-900/10"
+                    ${
+                        currentTheme==="D" ? `from-stone-900 via-stone-900/70 to-stone-900/10`
+                        : `from-stone-200 via-stone-200/70 to-stone-200/10`
+                    }
+                    `
+                    }
                     ></div>
                     <div>
                         <p>{readingTime[0]} - {readingTime[1]} mins read</p>
-                        <h1 className="m-0">{title}</h1>
+                        <h1 className={`m-0 ${currentTheme==="D" ? "white" : "text-stone-900"} text-[40px]`}>{title}</h1>
                     </div>
                 </header>
                 <main
