@@ -1505,7 +1505,7 @@ Thanks for stopping by and enjoy your stay!`,
             "blogsList": [
                 {
                     "title":"Reminiscing My Days as a Teen YT Content Creator",
-                    "date":new Date("09-01-2026"),
+                    "date":new Date("2026-09-01T00:00:00.000Z"),
                     "blogTextHTML":`\
 Alright guys! I just realized that it's been 10+ years since I last published my YouTube video to the world! Looking back over my 2 year YouTube history, I have experienced the ups and downs of my YouTube journey, ever since I have uploaded my first video onto the platform at only 13 years of age — the age that I can be legal to post on YouTube independently. At the same time, these things have had a dramatic impact on my life and it taught me so many things at such a young age that I wouldn't have imagined I would pick up without it. Knowing that it was a thing that only some teens at the time had the privilege of expressing their 'creative' side of themselves through platforms like YouTube, there were numerous perks and challenges faced along the way.
 
