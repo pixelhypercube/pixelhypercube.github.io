@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/app/components/LanguageContext";
 import Navbar from "@/app/components/Navbar";
 import { content, getCurrWindowSizeIndex } from "@/app/globals";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { AArrowDown, AArrowUp, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, WindArrowDown } from "lucide-react";
+import { AArrowDown, AArrowUp, ArrowLeft, Calendar, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, Timer, WindArrowDown } from "lucide-react";
 import { helperFns } from "../helpers";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
@@ -72,7 +72,8 @@ function BlogButton<T extends unknown[]>({
             setMouseY(e.clientY-rect.y);
         }}
         
-        className={`${currentTheme==="D" ? "bg-stone-700 text-stone-300" : "bg-stone-300 text-stone-700"} w-10 h-10 flex items-center justify-center rounded-full ${transitionClasses} relative`} onClick={() => callback(...callbackArgs)}>
+        className={`${currentTheme==="D" ? `${isHovering ? "bg-stone-600" : "bg-stone-700"} text-stone-300` : `${isHovering ? "bg-stone-400" : "bg-stone-300"} text-stone-700`} w-10 h-10 flex items-center justify-center rounded-full ${transitionClasses} relative 
+            ${isDisabled ? "opacity-50" : ""}`} onClick={() => callback(...callbackArgs)}>
             
             {/* WINDOW COMPONENT UPON HOVERING */}
 
@@ -166,7 +167,7 @@ export default function BlogPiece() {
     const blogsList = blogObj["blogsList"];
     const blogInfo = blogsList[id];
 
-    const {title, blogTextHTML, imgThumbnailURL} = blogInfo;
+    const {title, date, blogTextHTML, imgThumbnailURL} = blogInfo;
 
     // READING TIME
     const readingTime = helperFns.calcReadingTime(blogTextHTML);
@@ -214,12 +215,27 @@ export default function BlogPiece() {
                     ${
                         currentTheme==="D" ? `from-stone-900 via-stone-900/70 to-stone-900/10`
                         : `from-stone-200 via-stone-200/70 to-stone-200/10`
-                    }
+                    } ${transitionClasses}
                     `
                     }
                     ></div>
+
+                    {/* TEXT INFO */}
                     <div>
-                        <p>{readingTime[0]} - {readingTime[1]} mins read</p>
+                        <div className="flex gap-4 items-center">
+                            <div className="flex gap-2 items-center">
+                                <Calendar/>
+                                <p>{date.toLocaleDateString("en-US", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric"
+                            }).toUpperCase()}</p>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                                <Timer/>
+                                <p>{readingTime[0]} - {readingTime[1]} mins read</p>
+                            </div>
+                        </div>
                         <h1 className={`m-0 ${currentTheme==="D" ? "white" : "text-stone-900"} text-[40px]`}>{title}</h1>
                     </div>
                 </header>
@@ -230,8 +246,9 @@ export default function BlogPiece() {
                 }}
                 className={`${transitionClasses} mb-12`}>
                     {/* HEADER */}
-                    <div className="">
-                        <div className="flex gap-2 mt-4">
+                    <div className="flex flex-row justify-between items-center mt-4">
+                        <a className="text-base flex gap-2 items-center opacity-70 hover:opacity-100 transition-opacity" href="/blogs"><ArrowLeft size={20}/> Back to Blogs</a>
+                        <div className="flex gap-2 items-center">
                             <BlogButton
                                 icons={[<ChevronsRightLeft size={24}/>, <ChevronsLeftRight size={24}/>]}
                                 title={["Narrow","Widen"]}
@@ -277,8 +294,8 @@ export default function BlogPiece() {
                                 currentTheme={currentTheme}
                             />
                         </div>
-                        <hr className="border-stone-500 my-4"/>
                     </div>
+                    <hr className="border-stone-500 my-4"/>
                     <div style={{fontSize:`${fontSizeScale*1.2}rem`}}>
                         <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
@@ -322,9 +339,20 @@ export default function BlogPiece() {
                             ),
 
                             // paragraphs
-                            p: ({ children }) => (
-                                <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>
-                            ),
+                            p: ({ children, node }) => {
+                                const isImageOnlyParagraph =
+                                    node?.children?.filter((child: any) => child.type !== "text" || child.value.trim() !== "").length === 1 &&
+                                    node?.children?.some(
+                                        (child: any) => child.type === "element" && child.tagName === "img"
+                                    );
+
+                                if (isImageOnlyParagraph) return (<>{children}</>);
+
+
+                                return (
+                                    <p className="mb-8 last:mb-0 leading-relaxed">{children}</p>
+                                );
+                            },
 
                             // unwrap default <pre> wrapper to prevent <pre> -> <div> nesting errors
                             pre: ({ children }) => <>{children}</>,
@@ -403,7 +431,7 @@ export default function BlogPiece() {
                             },
 
                             blockquote: ({ children }) => (
-                                <blockquote className="border-l-2 border-stone-400 pl-3 italic my-2 opacity-90">
+                                <blockquote className="border-l-2 border-stone-400 pl-3 italic my-8 opacity-90">
                                     {children}
                                 </blockquote>
                             ),
@@ -459,12 +487,19 @@ export default function BlogPiece() {
                                 </li>
                             ),
                             img: ({ src, alt }) => (
-                                <img
+                                <figure className="my-6 flex flex-col items-center gap-2">
+                                    <img
                                     src={src}
                                     alt={alt || ""}
-                                    className="my-6 w-full rounded-xl object-cover"
+                                    className={`my-6 ${getCurrWindowSizeIndex(windowSize) <=2 ? "w-full" : "w-3/4"} rounded-xl object-cover`}
                                     loading="lazy"
-                                />
+                                    />
+                                    {alt && (
+                                        <figcaption className="text-md opacity-50 italic text-center">
+                                            {alt}
+                                        </figcaption>
+                                    )}
+                                </figure>
                             ),
                         }}
                     >

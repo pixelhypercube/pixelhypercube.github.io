@@ -1,5 +1,8 @@
+import { useState } from "react";
+
 interface BlogProps {
     id: number;
+    date: Date;
     title: string;
     blogTextHTML?: string;
     imgThumbnailURL: string;
@@ -11,6 +14,7 @@ interface BlogProps {
 
 export function BlogObj({
     id,
+    date,
     title,
     blogTextHTML,
     imgThumbnailURL,
@@ -19,6 +23,8 @@ export function BlogObj({
     href,
     onClick,
 }: BlogProps) {
+    const [isHovering, setIsHovering] = useState(false);
+
     const handleClick = (e: React.MouseEvent) => {
         if (onClick) {
             e.preventDefault();
@@ -33,6 +39,8 @@ export function BlogObj({
 
     return (
         <article
+        onMouseEnter={()=>setIsHovering(true)}
+        onMouseLeave={()=>setIsHovering(false)}
         className={`blog-card ${currentTheme} ${transitionClasses}`.trim()}
         >
             <a
@@ -50,9 +58,16 @@ export function BlogObj({
                 />
                 </div>
 
-                <div className="blog-card-body rounded-b-2xl bg-white/10 p-4">
-                    <h3 className="blog-card-title">{title}</h3>
+                <div className={`blog-card-body rounded-b-2xl ${currentTheme==="D" ? `${isHovering ? "bg-stone-700" : "bg-stone-800"}` : `${isHovering ? "bg-stone-400" : "bg-stone-300"}`} p-4 ${transitionClasses}`}>
+                    <p className={`${currentTheme === "D" ? "text-stone-300" : "text-stone-600"} ${transitionClasses}`}>{date.toLocaleDateString("en-US", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric"
+                    }).toUpperCase()}</p>
+                    <h4 className="blog-card-title">{title}</h4>
+                    {/* <hr className="border-stone-500 my-4"/> */}
                     {snippet && <p className="blog-card-snippet">{snippet}</p>}
+                    <hr className="border-stone-500 my-4"/>
                     <span className="blog-card-cta">Read more &rarr;</span>
                 </div>
             </a>

@@ -75,7 +75,7 @@ const getItemsCenter = (callbacks: NavbarCallbacks, selectedLanguage: string) : 
     { id: "projects", type: "link", name: content[selectedLanguage]["navbar"]["projects"], link: "/", stylized: false, action: callbacks.setScrollPosProjects },
     { id: "experience", type: "link", name: content[selectedLanguage]["navbar"]["experience"], link: "/", stylized: false, action: callbacks.setScrollPosExperience },
     { id: "education", type: "link", name: content[selectedLanguage]["navbar"]["education"], link: "/", stylized: false, action: callbacks.setScrollPosEducation },
-    // { id: "blogs", type: "link", name: content[selectedLanguage]["navbar"]["blogs"], link: "/blogs", stylized: false },
+    { id: "blogs", type: "link", name: content[selectedLanguage]["navbar"]["blogs"], link: "/blogs", stylized: false },
 ];
 
 const getItemsRight = (callbacks: NavbarCallbacks, selectedLanguage: string, currentTheme?: string) : NavItemProps[] => [

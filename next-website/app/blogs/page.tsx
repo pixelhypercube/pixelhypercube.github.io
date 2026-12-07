@@ -196,13 +196,20 @@ export default function Blog() {
                     </header>
 
                     <main className={`${layoutWidth === "N" ? "xl:w-6/9 w-8/9" : "w-8/9"} mx-auto mb-48 ${transitionClasses}`}>
+                        
+                        {/* CUSTOM MESSAGE IF APPLICABLE */}
+                        <div className={`p-4 mb-8 rounded-2xl border border-stone-500 ${currentTheme === "D" ? "bg-stone-800" : "bg-stone-300"} ${transitionClasses}`}>
+                            <p className="text-lg italic">I've got more articles that I'm planning to work on, so stay tuned for future updates!</p>
+                        </div>
+
                         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
                             {blogsList.map((blog: any, index: number) => {
-                                const { title, blogTextHTML, imgThumbnailURL } = blog;
+                                const { title, date, blogTextHTML, imgThumbnailURL } = blog;
                                 return (
                                     <BlogObj
                                         key={`blog-${index}`}
                                         id={index}
+                                        date={date}
                                         title={title}
                                         blogTextHTML={blogTextHTML}
                                         imgThumbnailURL={imgThumbnailURL}
