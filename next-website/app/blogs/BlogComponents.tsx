@@ -1,8 +1,21 @@
 import { useState } from "react";
+import { content } from "../globals";
+import { useLanguage } from "../components/LanguageContext";
+
+// interface BlogTagProps {
+//     name: string;
+//     category: string;
+// };
+
+// interface BlogTagCategoryProps {
+//     name: string;
+//     color: string;
+// }
 
 interface BlogProps {
     id: number;
     date: Date;
+    tags: string[];
     title: string;
     blogTextHTML?: string;
     imgThumbnailURL: string;
@@ -15,6 +28,7 @@ interface BlogProps {
 export function BlogObj({
     id,
     date,
+    tags,
     title,
     blogTextHTML,
     imgThumbnailURL,
@@ -23,7 +37,12 @@ export function BlogObj({
     href,
     onClick,
 }: BlogProps) {
+    
+    const { selectedLanguage, setSelectedLanguage } = useLanguage();
     const [isHovering, setIsHovering] = useState(false);
+
+    const blogTags = content[selectedLanguage]["blogs"]["blogTags"];
+    const blogTagCategories = content[selectedLanguage]["blogs"]["blogTagCategories"];
 
     const handleClick = (e: React.MouseEvent) => {
         if (onClick) {
@@ -68,7 +87,42 @@ export function BlogObj({
                     {/* <hr className="border-stone-500 my-4"/> */}
                     {snippet && <p className="blog-card-snippet">{snippet}</p>}
                     <hr className="border-stone-500 my-4"/>
-                    <span className="blog-card-cta">Read more &rarr;</span>
+                    {/* BLOG TAGS */}
+                    <div className="flex flex-wrap gap-2">
+                        {tags.map((tagName, index)=>{
+                            const category = blogTags[tagName]["category"];
+                            
+                            // get colors for each cate
+                            let bgColor = currentTheme==="D" ? 
+                            blogTagCategories[category]["color"]["bg"]["dark"] : 
+                            blogTagCategories[category]["color"]["bg"]["light"];
+                            let borderColor = currentTheme==="D" ? 
+                            blogTagCategories[category]["color"]["border"]["dark"] : 
+                            blogTagCategories[category]["color"]["border"]["light"];
+                            let textColor = currentTheme==="D" ? 
+                            blogTagCategories[category]["color"]["text"]["dark"] : 
+                            blogTagCategories[category]["color"]["text"]["light"];
+                            
+                            return (
+                                <div className={`
+                                border
+                                p-2 rounded-full
+                                text-sm
+                                `}
+                                style = {
+                                    {
+                                        backgroundColor:bgColor,
+                                        borderColor:borderColor,
+                                        color:textColor
+                                    }
+                                }
+                                key={`tag-${index}`}>
+                                    {tagName}
+                                </div>
+                            )
+                        })}
+                    </div>
+                    {/* <span className="blog-card-cta">Read more &rarr;</span> */}
                 </div>
             </a>
         </article>

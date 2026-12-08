@@ -135,23 +135,23 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
 
     const sizeClasses = className || "w-full h-full";
 
-    const { ref, inView } = useInView({
-        threshold: 0.5, 
-        triggerOnce: false
-    });
+    // const { ref, inView } = useInView({
+    //     threshold: 0.5, 
+    //     triggerOnce: false
+    // });
 
-    const [layoutSettled, setLayoutSettled] = useState(false);
+    // const [layoutSettled, setLayoutSettled] = useState(false);
 
-    useEffect(() => {
-        const timer = setTimeout(() => {
-            setLayoutSettled(true);
-        }, 500);
-        return () => clearTimeout(timer);
-    }, []);
+    // useEffect(() => {
+    //     const timer = setTimeout(() => {
+    //         setLayoutSettled(true);
+    //     }, 500);
+    //     return () => clearTimeout(timer);
+    // }, []);
 
     return (
-        <div ref={ref} className={`${sizeClasses} relative inline-block content-center overflow-hidden`}>
-            {layoutSettled && (
+        <div className={`${sizeClasses} relative inline-block content-center overflow-hidden`}>
+            {true && (
                 <View className={`${sizeClasses} pointer-events-auto inline-block overflow-hidden`}>
                     <PerspectiveCamera makeDefault position={camPosition ?? [0, 20, 40]} fov={fov ?? 55} />
 
@@ -160,7 +160,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
                     <Environment preset="city"/>
                     
                     {/* Centering is handled directly by data calculations; Center and Bounds wrappers removed */}
-                    <group visible={inView}>
+                    <group visible={true}>
                         <CustomVoxel voxelJson={voxelJson}/>
                     </group>
 
@@ -168,7 +168,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
                         makeDefault
                         enableZoom={false}
                         enablePan={false}
-                        autoRotate={inView}
+                        autoRotate={true}
                         autoRotateSpeed={autoRotateSpeed ?? 0.5} 
                     />
                 </View>

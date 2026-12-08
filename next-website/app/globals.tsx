@@ -127,6 +127,9 @@ import strings from "./voxelModels/edu/acsint/activities/strings.json"
 import archery from "./voxelModels/edu/acsint/activities/archery.json"
 import lego_mindstorms from "./voxelModels/edu/acsbr/activities/lego_mindstorms.json"
 
+// blogs 
+import blogs_construction from "./voxelModels/blogs/construction.json";
+
 import { 
   DiJavascript1, DiPython, DiHtml5, DiCss3, DiReact, DiNodejsSmall, DiPostgresql, DiMysql, 
   DiJava,
@@ -1502,10 +1505,110 @@ Thanks for stopping by and enjoy your stay!`,
                 "Keep experimenting",
                 "Stay curious."
             ],
+            "customNoticeDialog": {
+                "message":"I've got more articles that I'm planning to work on, so stay tuned for future updates!",
+                "model":blogs_construction
+            }, // for custom blog msg dialog
+            "blogTagCategories": {
+                "Personal": {
+                    "color": {
+                        "bg": {
+                            "light": "#EDE9FE",
+                            "dark": "#3B3155"
+                        },
+                        "border": {
+                            "light": "#C4B5FD",
+                            "dark": "#75639E"
+                        },
+                        "text": {
+                            "light": "#6D28D9",
+                            "dark": "#DDD6FE"
+                        }
+                    }
+                },
+                "Hobbies": {
+                    "color": {
+                        "bg": {
+                            "light": "#CCFBF1",
+                            "dark": "#234B47"
+                        },
+                        "border": {
+                            "light": "#5EEAD4",
+                            "dark": "#397E73"
+                        },
+                        "text": {
+                            "light": "#115E59",
+                            "dark": "#99F6E4"
+                        }
+                    }
+                },
+                "Technology": {
+                    "color": {
+                        "bg": {
+                            "light": "#DBEAFE",
+                            "dark": "#263D5C"
+                        },
+                        "border": {
+                            "light": "#93C5FD",
+                            "dark": "#527EAF"
+                        },
+                        "text": {
+                            "light": "#1D4ED8",
+                            "dark": "#BFDBFE"
+                        }
+                    }
+                },
+                "Creative": {
+                    "color": {
+                        "bg": {
+                            "light": "#FFEDD5",
+                            "dark": "#563D2B"
+                        },
+                        "border": {
+                            "light": "#FDBA74",
+                            "dark": "#A8754B"
+                        },
+                        "text": {
+                            "light": "#9A3412",
+                            "dark": "#FED7AA"
+                        }
+                    }
+                }
+            },
+            "blogTags": {
+                "Personal": {
+                    "category": "Personal"
+                },
+                "Reflections": {
+                    "category": "Personal"
+                },
+                "Speedcubing": {
+                    "category": "Hobbies"
+                },
+                "Running": {
+                    "category": "Hobbies"
+                },
+                "Software Engineering": {
+                    "category": "Technology"
+                },
+                "Web Development": {
+                    "category": "Technology"
+                },
+                "Content Creation": {
+                    "category": "Creative"
+                },
+                "Video Editing": {
+                    "category": "Creative"
+                },
+                "Personal Growth": {
+                    "category": "Personal"
+                }
+            },
             "blogsList": [
                 {
                     "title":"Reminiscing My Days as a Teen YT Content Creator",
                     "date":new Date("2026-09-01T00:00:00.000Z"),
+                    "tags": ["Personal","Reflections","Speedcubing","Content Creation","Video Editing"],
                     "blogTextHTML":`\
 Alright guys! I just realized that it's been 10+ years since I last published my YouTube video to the world! Looking back over my 2 year YouTube history, I have experienced the ups and downs of my YouTube journey, ever since I have uploaded my first video onto the platform at only 13 years of age — the age that I can be legal to post on YouTube independently. At the same time, these things have had a dramatic impact on my life and it taught me so many things at such a young age that I wouldn't have imagined I would pick up without it. Knowing that it was a thing that only some teens at the time had the privilege of expressing their 'creative' side of themselves through platforms like YouTube, there were numerous perks and challenges faced along the way.
 

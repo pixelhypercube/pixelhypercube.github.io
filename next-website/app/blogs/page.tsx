@@ -4,6 +4,10 @@ import { useLanguage } from "@/app/components/LanguageContext";
 import Navbar from "@/app/components/Navbar";
 import { content } from "@/app/globals";
 import { BlogObj } from "./BlogComponents";
+import { View, Preload } from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import Canvas3D from "../components/Canvas3D";
+import CanvasClearer from "../components/CanvasClearner";
 
 export default function Blog() {
     // STATES
@@ -21,6 +25,10 @@ export default function Blog() {
     const blogsList = blogObj["blogsList"];
 
     const transitionClasses = `transition-all ease-in-out duration-500`;
+
+    const customNoticeDialog = blogObj["customNoticeDialog"];
+    const customNoticeMessage = customNoticeDialog["message"];
+    const customNoticeModel = customNoticeDialog["model"];
 
     // AUTO SET THEME BASED ON BROWSER PREFERENCES
     useEffect(() => {
@@ -57,6 +65,10 @@ export default function Blog() {
         speed: number;
         x: number;
         y: number;
+
+        // STATES
+        currState: number; // 1 - typing in, 2 - active, 3 = typing out
+        currText: string;
     };
 
     const [textDecorationList, setTextDecorationList] = useState<TextDecoration[]>([]);
@@ -67,12 +79,18 @@ export default function Blog() {
         currLifespan: number = 0,
         speed: number = 10,
         x: number = 0,
-        y: number = 0
+        y: number = 0,
+        currState: number = 1,
+        currText: string = ""
     ) => {
         setTextDecorationList((prev)=>[
-            ...prev.slice(-14),
-            {text,size,cooldown,currLifespan,speed,x,y}
+            ...prev,
+            {text,size,cooldown,currLifespan,speed,x,y,currState,currText}
         ]);
+        // setTextDecorationList((prev)=>[
+        //     ...prev.slice(-14),
+        //     {text,size,cooldown,currLifespan,speed,x,y,currState,currText}
+        // ]);
     }
 
     const textDecorationItems = blogObj["textDecorationItems"];
@@ -90,13 +108,14 @@ export default function Blog() {
             let headerElement = headerRef.current;
             const y = headerElement ? 
             Math.round(Math.random()*headerElement.clientHeight) : 0;
+            // const y = 0; // FOR DEBUG
 
             const text = textDecorationItems[randomIndex];
             spawnTextDecoration(text,
                 Math.round(10+Math.random()*6),
-                Math.round(Math.random()*1000+1000),
+                Math.round(Math.random()*1000+2000),
                 0,
-                Math.random()*0.5+0.5,
+                Math.random()*0.5+0.1,
                 0,
                 y
             );
@@ -126,21 +145,65 @@ export default function Blog() {
     useEffect(()=>{
         if (textDecorationItems.length === 0) return;
 
-        const interval = setInterval(()=>{
+
+        const stateInterval = setInterval(()=>{
+
             setTextDecorationList((prev)=>{
                 let res = [...prev];
+
                 for (let i = res.length - 1; i >= 0; i--) {
+
+                    // GLOBAL
                     res[i]["x"] += res[i]["speed"];
-                    if (++res[i]["currLifespan"]>res[i]["cooldown"]) {
-                        res.splice(i,1);
+
+
+                    // STATE 2 - when lifespan starts to decrease 
+                    if (res[i]["currState"] === 2) 
+                        res[i]["currLifespan"]++;
+                    
+                    // condition for state 3
+                    if (res[i]["currLifespan"]>res[i]["cooldown"]) {
+                        res[i]["currState"] = 3;
                     }
                 }
                 return res;
             });
-        }, 25)
+        }, 10);
 
-        return () => clearInterval(interval);
+        const typeInterval = setInterval(()=>{
+            setTextDecorationList((prev)=>{
+                let res = [...prev];
+
+                for (let i = res.length-1;i>=0;i--) {
+                    // STATE 1: 'type' text upon insert into array
+                    if (res[i]["currState"] === 1) {
+                        let currText = res[i]["currText"];
+                        res[i]["currText"] += res[i]["text"][currText.length];
+                        if (res[i]["currText"].length >= res[i]["text"].length && res[i]["currText"] == res[i]["text"]) {
+                            res[i]["currState"] = 2;
+                        }
+                    }
+
+                    // STATE 3 - delete the text by 'backspacing'
+                    if (res[i]["currState"] === 3) {
+                        let str = res[i]["currText"];
+                        str = str.slice(0,str.length-2);
+                        res[i]["currText"] = str;
+                        if (str.length===0) {
+                            res.splice(i,1);
+                        }
+                    }
+                }
+                return res;
+            }) 
+        },100);
+
+        return () => {
+            clearInterval(stateInterval);
+            clearInterval(typeInterval);
+        };
     },[]);
+
 
     return (
         <div 
@@ -170,46 +233,51 @@ export default function Blog() {
             {/* MAIN CONTENT */}
             <div className="relative z-10 pt-24">
                 <div className="flex-col align-middle text-left">
-                    <header ref={headerRef} className="text-center my-24 relative">
+                    <header ref={headerRef} className="text-center h-80 relative flex items-center justify-center">
                         <div className="absolute inset-0 -z-20 overflow-hidden pointer-events-none" id="floating-text-decorations">
                             {
                                 textDecorationList.map((item,index)=>{
                                     return (
-                                        <p className="font-light opacity-50 absolute whitespace-nowrap" style={
+                                        <div className="flex absolute" 
+                                        style={
                                             {
                                                 fontSize:`${item.size}px`,
                                                 left:`${item.x}px`,
                                                 top:`${item.y}px`
                                             }
-                                        } key={`text-${index}`}>{item.text}</p>
+                                        } 
+                                        key={`text-${index}`}>
+                                            <p className="font-light opacity-25 whitespace-nowrap">{item.currText}
+                                            </p>
+                                            {item.currState !== 2 ? <p className="animate-pulse opacity-50">|</p> : <></>}
+                                        </div>
                                     )
                                 })
                             }
                         </div>
 
-                        <h1 className="text-6xl lg:text-8xl font-bold tracking-tight mb-4">
+                        <div>
+                            <h1 className="text-6xl lg:text-8xl font-bold tracking-tight mb-4">
                             {blogObj["header"]}
-                        </h1>
-                        <p className="text-lg italic font-light opacity-80">
-                            {blogObj["subheader"]}
-                        </p>
+                            </h1>
+                            <p className="text-lg italic font-light opacity-80">
+                                {blogObj["subheader"]}
+                            </p>
+                        </div>
                     </header>
 
-                    <main className={`${layoutWidth === "N" ? "xl:w-6/9 w-8/9" : "w-8/9"} mx-auto mb-48 ${transitionClasses}`}>
+                    <main className={`${layoutWidth === "N" ? "xl:w-6/9 w-8/9" : "w-8/9"} mx-auto my-24 ${transitionClasses}`}>
                         
-                        {/* CUSTOM MESSAGE IF APPLICABLE */}
-                        <div className={`p-4 mb-8 rounded-2xl border border-stone-500 ${currentTheme === "D" ? "bg-stone-800" : "bg-stone-300"} ${transitionClasses}`}>
-                            <p className="text-lg italic">I've got more articles that I'm planning to work on, so stay tuned for future updates!</p>
-                        </div>
 
                         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
                             {blogsList.map((blog: any, index: number) => {
-                                const { title, date, blogTextHTML, imgThumbnailURL } = blog;
+                                const { title, date, tags, blogTextHTML, imgThumbnailURL } = blog;
                                 return (
                                     <BlogObj
                                         key={`blog-${index}`}
                                         id={index}
                                         date={date}
+                                        tags={tags}
                                         title={title}
                                         blogTextHTML={blogTextHTML}
                                         imgThumbnailURL={imgThumbnailURL}
@@ -218,6 +286,28 @@ export default function Blog() {
                                     />
                                 );
                             })}
+                        </div>
+
+                        {/* CUSTOM MESSAGE IF APPLICABLE */}
+                        {/* {
+                            customNoticeMessage && <div className={`p-4 mb-8 rounded-2xl border border-stone-500 ${currentTheme === "D" ? "bg-stone-800" : "bg-stone-300"} ${transitionClasses}`}>
+                            <p className="text-md italic">{customNoticeMessage}</p>
+                        </div>
+                        } */}
+                        <div className="relative flex flex-col justify-center items-center h-80 w-full">
+                            {customNoticeModel && (
+                                <Canvas3D 
+                                    autoRotateSpeed={0}
+                                    voxelJson={customNoticeModel}
+                                    className="h-full w-full"
+                                />
+                            )}
+
+                            {customNoticeMessage && (
+                                <p className="text-md italic text-center">
+                                    {customNoticeMessage}
+                                </p>
+                            )}
                         </div>
                     </main>
 
@@ -228,6 +318,17 @@ export default function Blog() {
                     </footer>
                 </div>
             </div>
+            {/* GLOBAL CANVAS */}
+            <Canvas 
+                eventSource={containerRef as React.RefObject<HTMLElement>}
+                className="fixed! inset-0! pointer-events-none z-20"
+                events={undefined}
+                camera={{fov: 10, zoom: 0.5}}
+            >
+                <CanvasClearer/>
+                <View.Port />
+                <Preload all/>
+            </Canvas>
         </div>
     );
 }

@@ -38,6 +38,7 @@ import { EducationListItem, EducationTimelineElem } from "./components/home/Educ
 import { RiCarouselView } from "react-icons/ri";
 import { useChat } from "@ai-sdk/react";
 import Lenis from "lenis";
+import CanvasClearer from "./components/CanvasClearner";
 
 export default function Home() {
     // STATES
@@ -144,6 +145,7 @@ export default function Home() {
     const experienceTrackRef = useRef<HTMLDivElement>(null);
     const educationTrackRef = useRef<HTMLDivElement>(null);
 
+    // PROJECTS
     useEffect(() => {
         if (projectsToggleIndex !== 0 || !projectTrackRef.current) {
             setProjectHeight("auto");
@@ -167,6 +169,7 @@ export default function Home() {
         };
     }, [projectIndex, projectsToggleIndex]);
 
+    // EXPERIENCE
     useEffect(() => {
         if (experienceToggleIndex !== 0 || !experienceTrackRef.current) {
             setExperienceHeight("auto");
@@ -190,6 +193,7 @@ export default function Home() {
         };
     }, [experienceIndex, experienceToggleIndex]);
 
+    // EDUCATION
     useEffect(() => {
         if (educationToggleIndex !== 0 || !educationTrackRef.current) {
             setEducationHeight("auto");
@@ -751,6 +755,7 @@ export default function Home() {
                 events={undefined}
                 camera={{fov: 10, zoom: 0.5}}
             >
+                <CanvasClearer/>
                 <View.Port />
                 <Preload all/>
             </Canvas>
