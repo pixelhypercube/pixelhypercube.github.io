@@ -805,6 +805,8 @@ export default function Home() {
                                                                             skills={skills}
                                                                             isModelVisible={true}
                                                                             windowWidth={windowWidth}
+
+                                                                            isTouchDevice={isTouchDevice}
                                                                         />
                                                                     </div>
                                                                 )
@@ -867,6 +869,8 @@ export default function Home() {
                                                     skills={skills}
                                                     isModelVisible={true}
                                                     windowWidth={windowWidth}
+
+                                                    isTouchDevice={isTouchDevice}
                                                 />
                                             )
                                         })
@@ -904,6 +908,8 @@ export default function Home() {
                                             skills={skills}
                                             isModelVisible={true}
                                             windowWidth={windowWidth}
+
+                                            isTouchDevice={isTouchDevice}
                                         />
                                     )
                                 })}
