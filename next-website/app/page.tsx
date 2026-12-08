@@ -628,6 +628,8 @@ export default function Home() {
                                                 skills={skills}
                                                 isModelVisible={true}
                                                 windowWidth={windowWidth}
+
+                                                isTouchDevice={isTouchDevice}
                                             />
                                         )
                                     })

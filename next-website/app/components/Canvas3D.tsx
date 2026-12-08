@@ -128,9 +128,10 @@ interface Canvas3DProps {
     fov?: number;
     autoRotateSpeed?: number;
     camPosition?: [number, number, number];
+    isVisible?: boolean
 }
 
-export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, camPosition} : Canvas3DProps) {
+export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, camPosition, isVisible = true} : Canvas3DProps) {
     if (!voxelJson?.data) return null;
 
     const sizeClasses = className || "w-full h-full";
@@ -151,7 +152,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
 
     return (
         <div className={`${sizeClasses} relative inline-block content-center overflow-hidden`}>
-            {true && (
+            {isVisible && (
                 <View className={`${sizeClasses} pointer-events-auto inline-block overflow-hidden`}>
                     <PerspectiveCamera makeDefault position={camPosition ?? [0, 20, 40]} fov={fov ?? 55} />
 
@@ -160,7 +161,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
                     <Environment preset="city"/>
                     
                     {/* Centering is handled directly by data calculations; Center and Bounds wrappers removed */}
-                    <group visible={true}>
+                    <group visible={isVisible}>
                         <CustomVoxel voxelJson={voxelJson}/>
                     </group>
 
@@ -168,7 +169,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
                         makeDefault
                         enableZoom={false}
                         enablePan={false}
-                        autoRotate={true}
+                        autoRotate={isVisible}
                         autoRotateSpeed={autoRotateSpeed ?? 0.5} 
                     />
                 </View>

@@ -10,19 +10,31 @@ interface MouseTabProps {
     currentTheme:string;
     module_code:string;
     relevant_coursework:Record<any, any>;
+    isTouchDevice:boolean;
 }
 
 export function ModuleTab(
-    {currentTheme,module_code,relevant_coursework} : MouseTabProps
+    {currentTheme,module_code,relevant_coursework,isTouchDevice} : MouseTabProps
 ) {
     const [mouseX, setMouseX] = useState(0);
     const [mouseY, setMouseY] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
 
     const hoverDivRef = useRef<HTMLDivElement>(null);
+    const mainDivRef = useRef<HTMLDivElement>(null);
+    
+    const hoverDivRect = hoverDivRef?.current?.getBoundingClientRect();
+    const hoverDivWidth = hoverDivRect?.width || 0;
+    const hoverDivHeight = hoverDivRect?.height || 0;
+    const mainDivRefRect = mainDivRef?.current?.getBoundingClientRect();
+    const mainDivWidth = mainDivRefRect?.width || 0;
+    const mainDivHeight = mainDivRefRect?.height || 0;
+
+    let currDialogX = Math.min(mainDivWidth-hoverDivWidth || 0,Math.max(0,mouseX-(hoverDivWidth)/2));
+    let currDialogY = Math.min(mainDivHeight+20,Math.max(0,mouseY+20));
     
     return (
-        <div className="relative">
+        <div ref={mainDivRef} className="relative">
             <div onMouseMove={(event: React.MouseEvent<HTMLDivElement>)=>{
                 const rect = event.currentTarget.getBoundingClientRect();
                 setMouseX(event.clientX - rect.left);
@@ -30,22 +42,34 @@ export function ModuleTab(
             }}
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)} 
-            className={`flex rounded-full self-center items-center justify-center p-2 w-28 h-10 text-center 
+            className={`flex rounded-2xl items-center justify-around
+                ${isTouchDevice ? "w-auto px-4 mb-4 h-auto min-h-16 gap-4" : "p-2 w-28 h-10"} text-center
                 ${currentTheme==="D" ? "border-amber-600 border bg-amber-800" : "border-amber-600 border bg-amber-300"}
-                font-bold text-xl cursor-pointer`}>
-                <span>{module_code}</span>
+                cursor-pointer`}>
+                {isTouchDevice ? <span className={
+                    `font-bold text-xl ${currentTheme === "D" ? "bg-amber-700" : "bg-amber-400"} p-2 rounded-2xl`
+                }>{module_code}</span> :
+                <span className="font-bold text-xl">{module_code}</span>
+                }
+                {isTouchDevice && <span className={`font-light text-sm`}>{relevant_coursework[module_code]["name"]}</span>}
+                {/* <span className="font-light">{isTouchDevice ? ` : ${relevant_coursework[module_code]["name"]}` : ""}</span> */}
             </div>
 
             {/* HOVER DIV */}
-            <div className={`p-2 border rounded-2xl ${currentTheme==="D" ? "border-stone-600 bg-stone-800" : "border-stone-400 bg-stone-300"} shadow-lg absolute top-0 left-0
-            text-center text-sm min-w-44
-            ${isHovering ? "opacity-100" : "opacity-0"} pointer-events-none transition-opacity duration-200 ease-in-out`}
-            ref={hoverDivRef}
-            style={{
-                transform: `translate(${mouseX-(hoverDivRef?.current?.clientWidth||0)/2}px, ${mouseY+20}px)` 
-            }}>
-                <p>{relevant_coursework[module_code]["name"]}</p>
-            </div>
+            {!isTouchDevice && (
+                <div className={`p-2 border rounded-2xl ${currentTheme==="D" ? "border-stone-600 bg-stone-900" : "border-stone-400 bg-stone-300"} shadow-lg absolute top-0 left-0
+                text-center text-sm min-w-44 z-100
+                ${isHovering ? "opacity-100" : "opacity-0"} pointer-events-none transition-opacity duration-200 ease-in-out`}
+                ref={hoverDivRef}
+                style={{
+                    transform: `translate(${
+                    currDialogX
+                    }px, 
+                        ${currDialogY}px)` 
+                }}>
+                    <p>{relevant_coursework[module_code]["name"]}</p>
+                </div>
+            )}
         </div>
     )
 }
@@ -79,6 +103,8 @@ interface EducationProps {
 
     isModelVisible?:boolean;
     windowWidth:number;
+
+    isTouchDevice:boolean;
 }
 
 interface Tab {
@@ -110,7 +136,9 @@ export function EducationListItem({
     jsonModelCamPosition,
     skills,
     isModelVisible,
-    windowWidth
+    windowWidth,
+
+    isTouchDevice
 } : EducationProps) {
 
     const [selectedRelCWIndex, setSelectedRelCWIndex] = useState(1);
@@ -526,6 +554,7 @@ export function EducationListItem({
                                                 currentTheme={currentTheme}
                                                 relevant_coursework={relevant_coursework}
                                                 module_code={module_code}
+                                                isTouchDevice={isTouchDevice}
                                                 />
                                                 <div>
                                                     <div className="flex gap-2">
@@ -682,7 +711,9 @@ export function EducationTimelineElem({
     jsonModelCamPosition,
     skills,
     isModelVisible,
-    windowWidth
+    windowWidth,
+
+    isTouchDevice
 } : EducationProps) {
 
     const [acadProjectsIndexes, setAcadProjectsIndexes] = useState<number[]>();
@@ -799,7 +830,9 @@ export function EducationTimelineElem({
                                                             fov={fov}
                                                             camPosition={camPosition}
                                                             // className={(index===0 && mobileDropdownOpened) ? "opacity-0" : ""}  // special condition to hide 1st model when mobile dropdown is opened
-                                                            voxelJson={relevant_coursework[moduleCode]["jsonModel"]} />}
+                                                            voxelJson={relevant_coursework[moduleCode]["jsonModel"]}
+                                                            isVisible={relevantCouseworkOpened}
+                                                            />}
                                                         </div>
                                                         <div className="text-center mt-4">
                                                             <h6 className="my-0">{moduleCode}</h6>
@@ -854,7 +887,9 @@ export function EducationTimelineElem({
                                                             fov={fov}
                                                             camPosition={camPosition}
                                                             // className={(index===1 && mobileDropdownOpened) ? "opacity-0" : ""}  // special condition to hide 1st model when mobile dropdown is opened
-                                                            voxelJson={activity["jsonModel"]} />}
+                                                            voxelJson={activity["jsonModel"]}
+                                                            isVisible={activitiesOpened}
+                                                            />}
                                                         </div>
                                                         <div>
                                                             <h5 className="my-0">{name}</h5>
@@ -902,108 +937,118 @@ export function EducationTimelineElem({
                             return (
                                 <div key={`acad-proj-${projIndex}`} className={
                                     `${currentTheme==="D" ? "bg-stone-800" : "bg-stone-300"}
-                                    rounded-2xl p-4 mb-4`
+                                    rounded-2xl mb-4`
                                 }>
-                                    <header className="md:flex justify-between items-start flex-row-reverse">
-                                        <ModuleTab
-                                        currentTheme={currentTheme}
-                                        relevant_coursework={relevant_coursework}
-                                        module_code={module_code}
-                                        />
-                                        <div>
-                                            <div className="flex gap-2">
-                                                <h3 className="mb-0">{title}</h3>
-                                            </div>
-                                            <div className="gap-2">
-                                                {/* <h5 className="mb-0 font-medium">{module_code} - {module_name}</h5> */}
-                                                {/* <h5 className="font-normal">{short_description}</h5> */}
-                                                {/* {
-                                                    languages?.map((skill: any, index: number)=>{
-                                                        return (
-                                                            <SkillTab currentTheme={currentTheme} name={skill} icon={(currentTheme==="D") ? projectSkillsTabsDark[skill] :  projectSkillsTabsLight[skill]} key={`skill-${index}`}/>
-                                                        )
-                                                    })
-                                                } */}
-                                            </div>
-                                            <div>
-                                                <h6 className="mb-0">Module Coordinator{module_coordinators.length>1 ? "s" : ""}: {module_coordinators.join(", ")}</h6>
-                                            </div>
-                                        </div>
-                                    </header>
-                                    <hr className={`${currentTheme==="D" ? "border-stone-600" : "border-stone-400"} my-4`}/>
-                                    <div className="lg:flex lg:flex-row-reverse gap-4">
-                                        <div className="flex-1">
-                                            {
-                                                acadProjectsIndexes && (
-                                                    <div className="flex-3 self-start relative group w-full aspect-video border-2 border-stone-500 rounded-2xl overflow-hidden mb-4">
-                                                        <img 
-                                                            className="w-full aspect-video object-cover" 
-                                                            src={media[acadProjectsIndexes[projIndex]]}
-                                                        />
-                                                        {
-                                                            media.length > 1 && (
-                                                                <div className="absolute inset-0 flex items-center justify-between">
-                                                                    <button onClick={()=>{
-                                                                        const projs = [...acadProjectsIndexes];
-                                                                        projs[projIndex] = (projs[projIndex] - 1 + media.length) % media.length;
-                                                                        setAcadProjectsIndexes(projs);
-                                                                    }} className="pointer-events-auto h-10 w-10 ml-2 bg-black/50 opacity-100 rounded-full flex items-center justify-center transition-opacity text-xl font-bold">
-                                                                        <ChevronLeft/>
-                                                                    </button>
-                                                                    <div className="flex gap-2 p-2 rounded-full bg-black/50 self-end mb-2 opacity-50 hover:opacity-100 transition-opacity ease-in-out duration-200">
-                                                                        {
-                                                                            media.map((_: any,idx: number)=>(
-                                                                            <button 
-                                                                                key={`circle-btn-${idx}`} 
-                                                                                onClick={()=>{
-                                                                                    const projs = [...acadProjectsIndexes];
-                                                                                    projs[projIndex] = idx;
-                                                                                    setAcadProjectsIndexes(projs);
-                                                                                }} 
-                                                                                className={`w-3 h-3 hover:scale-125 transition-all rounded-full cursor-pointer ${idx===acadProjectsIndexes[projIndex] ? "bg-white" : "bg-white/50 hover:bg-white/75"}`}></button>
-                                                                            ))
-                                                                        }
-                                                                    </div>
-                                                                    <button onClick={()=>{
-                                                                        const projs = [...acadProjectsIndexes];
-                                                                        projs[projIndex] = (projs[projIndex] + 1) % media.length;
-                                                                        setAcadProjectsIndexes(projs);
-                                                                    }} className="pointer-events-auto h-10 w-10 mr-2 bg-black/50 opacity-100 rounded-full flex items-center justify-center transition-opacity text-xl font-bold">
-                                                                        <ChevronRight/>
-                                                                    </button>
-                                                                </div>
-                                                            )
-                                                        }
-                                                    </div>
-                                                )
-                                            }
-                                        </div>
-                                        <div className="flex-1">
-                                            <div className={`${currentTheme==="D" ? "bg-stone-700" : "bg-stone-400"} rounded-2xl p-4 mb-4`}>
-                                                <h5 className="mb-0">About</h5>
-                                                <ul className="list-disc ml-4">
-                                                    {description.map((item: any, index: number)=>{
-                                                        return <li key={`desc-${index}`}>{item}</li>
-                                                    })}
-                                                </ul>
-                                            </div>
-                                            <div className={`${currentTheme==="D" ? "bg-taupe-700" : "bg-taupe-400"} rounded-2xl p-4`}>
-                                                <h5 className="mb-0">Key Contributions</h5>
-                                                <ul className="list-disc ml-4">
-                                                    {contributions.map((item: any, index: number)=>{
-                                                        return <li key={`contrib-${index}`}>{item}</li>
-                                                    })}
-                                                </ul>
-                                            </div>
-                                            {/* <hr className={`${currentTheme==="D" ? "border-stone-600" : "border-stone-400"} my-2`}/> */}
-                                        </div>
+                                    {/* MODULE INFO */}
+                                    <div className={`${currentTheme==="D" ? "bg-olive-700" : "bg-olive-400"} rounded-t-2xl p-2 flex justify-center items-center gap-4`}>
+                                        <span className={`${currentTheme==="D" ? "bg-olive-600" : "bg-olive-500"} p-2 rounded-2xl font-bold text-lg`}>{module_code}</span>
+                                        <span className={`text-center text-md`}>{module_name}</span>
                                     </div>
-                                    <div className="mt-4">
-                                    {
-                                        source_code && (
-                                            <a className={`w-full flex justify-center items-center gap-2 ${currentTheme==="D" ? "bg-stone-700" : "bg-stone-400"} p-2 rounded-2xl text-center font-bold text-md`} href={source_code}><Code/> Source Code</a>
-                                        )
-                                    }
+                                    {/* INNER DIV */}
+                                    <div className="p-4">
+                                        {/* <header className="md:flex justify-between items-start flex-row-reverse"> */}
+                                        <header>
+                                            {/* <ModuleTab
+                                            currentTheme={currentTheme}
+                                            relevant_coursework={relevant_coursework}
+                                            module_code={module_code}
+                                            isTouchDevice={isTouchDevice}
+                                            /> */}
+                                            <div>
+                                                <div className="flex gap-2">
+                                                    <h3 className="mb-0">{title}</h3>
+                                                </div>
+                                                <div className="gap-2">
+                                                    {/* <h5 className="mb-0 font-medium">{module_code} - {module_name}</h5> */}
+                                                    {/* <h5 className="font-normal">{short_description}</h5> */}
+                                                    {/* {
+                                                        languages?.map((skill: any, index: number)=>{
+                                                            return (
+                                                                <SkillTab currentTheme={currentTheme} name={skill} icon={(currentTheme==="D") ? projectSkillsTabsDark[skill] :  projectSkillsTabsLight[skill]} key={`skill-${index}`}/>
+                                                            )
+                                                        })
+                                                    } */}
+                                                </div>
+                                                <div>
+                                                    <h6 className="mb-0">Module Coordinator{module_coordinators.length>1 ? "s" : ""}: {module_coordinators.join(", ")}</h6>
+                                                </div>
+                                            </div>
+                                        </header>
+                                        <hr className={`${currentTheme==="D" ? "border-stone-600" : "border-stone-400"} my-4`}/>
+                                        <div className="lg:flex lg:flex-row-reverse gap-4">
+                                            <div className="flex-1">
+                                                {
+                                                    acadProjectsIndexes && (
+                                                        <div className="flex-3 self-start relative group w-full aspect-video border-2 border-stone-500 rounded-2xl overflow-hidden mb-4">
+                                                            <img 
+                                                                className="w-full aspect-video object-cover" 
+                                                                src={media[acadProjectsIndexes[projIndex]]}
+                                                            />
+                                                            {
+                                                                media.length > 1 && (
+                                                                    <div className="absolute inset-0 flex items-center justify-between">
+                                                                        <button onClick={()=>{
+                                                                            const projs = [...acadProjectsIndexes];
+                                                                            projs[projIndex] = (projs[projIndex] - 1 + media.length) % media.length;
+                                                                            setAcadProjectsIndexes(projs);
+                                                                        }} className="pointer-events-auto h-10 w-10 ml-2 bg-black/50 opacity-100 rounded-full flex items-center justify-center transition-opacity text-xl font-bold">
+                                                                            <ChevronLeft/>
+                                                                        </button>
+                                                                        <div className="flex gap-2 p-2 rounded-full bg-black/50 self-end mb-2 opacity-50 hover:opacity-100 transition-opacity ease-in-out duration-200">
+                                                                            {
+                                                                                media.map((_: any,idx: number)=>(
+                                                                                <button 
+                                                                                    key={`circle-btn-${idx}`} 
+                                                                                    onClick={()=>{
+                                                                                        const projs = [...acadProjectsIndexes];
+                                                                                        projs[projIndex] = idx;
+                                                                                        setAcadProjectsIndexes(projs);
+                                                                                    }} 
+                                                                                    className={`w-3 h-3 hover:scale-125 transition-all rounded-full cursor-pointer ${idx===acadProjectsIndexes[projIndex] ? "bg-white" : "bg-white/50 hover:bg-white/75"}`}></button>
+                                                                                ))
+                                                                            }
+                                                                        </div>
+                                                                        <button onClick={()=>{
+                                                                            const projs = [...acadProjectsIndexes];
+                                                                            projs[projIndex] = (projs[projIndex] + 1) % media.length;
+                                                                            setAcadProjectsIndexes(projs);
+                                                                        }} className="pointer-events-auto h-10 w-10 mr-2 bg-black/50 opacity-100 rounded-full flex items-center justify-center transition-opacity text-xl font-bold">
+                                                                            <ChevronRight/>
+                                                                        </button>
+                                                                    </div>
+                                                                )
+                                                            }
+                                                        </div>
+                                                    )
+                                                }
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className={`${currentTheme==="D" ? "bg-stone-700" : "bg-stone-400"} rounded-2xl p-4 mb-4`}>
+                                                    <h5 className="mb-0">About</h5>
+                                                    <ul className="list-disc ml-4">
+                                                        {description.map((item: any, index: number)=>{
+                                                            return <li key={`desc-${index}`}>{item}</li>
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                                <div className={`${currentTheme==="D" ? "bg-taupe-700" : "bg-taupe-400"} rounded-2xl p-4`}>
+                                                    <h5 className="mb-0">Key Contributions</h5>
+                                                    <ul className="list-disc ml-4">
+                                                        {contributions.map((item: any, index: number)=>{
+                                                            return <li key={`contrib-${index}`}>{item}</li>
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                                {/* <hr className={`${currentTheme==="D" ? "border-stone-600" : "border-stone-400"} my-2`}/> */}
+                                            </div>
+                                        </div>
+                                        <div className="mt-4">
+                                        {
+                                            source_code && (
+                                                <a className={`w-full flex justify-center items-center gap-2 ${currentTheme==="D" ? "bg-stone-700" : "bg-stone-400"} p-2 rounded-2xl text-center font-bold text-md`} href={source_code}><Code/> Source Code</a>
+                                            )
+                                        }
+                                        </div>
                                     </div>
                                 </div>
                             )
