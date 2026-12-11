@@ -172,6 +172,54 @@ export const getCurrWindowSizeIndex = (width: number) : number => {
     return 0;
 }
 
+export const additionalCanvasFunctions = {
+    drawCircle: (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        r: number,
+        color: string
+    ) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.closePath();
+    },
+
+    drawRect: (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        color: string
+    ) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, width, height);
+    }
+};
+
+export const additionalCanvasThemes = {
+    christmas: (canvas: HTMLCanvasElement) => {
+        if (!canvas) return;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        // get all of the additional canvas functions
+        const { drawCircle, drawRect } = additionalCanvasFunctions;
+
+        // snowman
+        drawCircle(ctx, 100, 150, 30, "white");
+        drawCircle(ctx, 100, 105, 20, "white");
+
+        // christmas tree
+        drawRect(ctx, 195, 180, 15, 40, "#795548");
+        drawCircle(ctx, 202, 145, 35, "#228B22");
+    }
+};
+
 export const skills : Record<any, any> = {
     "languages": [
         {
@@ -1602,9 +1650,86 @@ Thanks for stopping by and enjoy your stay!`,
                 },
                 "Personal Growth": {
                     "category": "Personal"
+                },
+                "AI" : {
+                    "category": "Technology"
                 }
             },
             "blogsList": [
+                {
+                    "title":"My thoughts on the evolution of LLMs and how the agentic world is taking over",
+                    "date":new Date("2026-12-12T00:00:00.000Z"),
+                    "tags":["Personal","AI","Software Engineering"],
+                    "blogTextHTML":`
+
+Ever since the first version of ChatGPT was released back in Nov 2022, I was genuinely impressed by how efficiently it could pull up answers and solve problems for people. Personally, when I got deployed to a software development role (particularly frontend and backend) in my unit during my National Service (NS) in December 2022, I thought it was an amazing tool to cut down the time I spent fixing coding issues, especially since I remembered relying a lot on StackOverflow to find the right solution, which made it a time-consuming and painful way to debug. However, as LLMs have evolved up until now, they have reached the point where they can make more intelligent decisions as time passes. It has made me rethink my career choices numerous times, knowing that the stuff I accomplished by writing code entirely by hand during my entire polytechnic days can now be written by an LLM in a matter of minutes.
+
+## What an LLM does and does not do
+
+First, we need to be clear on what an LLM actually is. An LLM (Large Language Model) is a neural network trained on massive amounts of text and code to generate responses to a prompt. Unlike a traditional search engine that pulls up live pages from the internet, a standalone LLM relies on patterns it picked up during training to predict what words or code should come next.
+
+![Diagram of an LLM](/blogs/ai/llm_diagram.png)
+
+Every time you send a prompt to an LLM, your input gets broken down into smaller pieces called tokens (which can be whole words, parts of words, or punctuation) and each token is fed into the neural network (as shown in the hidden layers of the diagram). The model then processes those input tokens and generates a new set of tokens one by one, which are then converted back into human-readable text or code.
+
+Simply put, an LLM is basically a text-prediction engine. It recognizes patterns in language and code at superhuman speeds, so it can perform functions such as summarizing/translating information, drafting text and generating solutions based on the context given in your prompt. However, LLMs cannot execute code, click buttons, browse external systems, or retain permanent memory across separate sessions. Like all AI, it is never 100% accurate, making it impossible to verify the truth every single time. If it lacks the right context, it can still output responses that seem very convincingly 'correct', even when they are completely wrong.
+
+As a result, LLMs are not human and do not have feelings, so you should not rely on them to make emotional decisions for you (I actually made this ‘mistake’ numerous times, probably because I’m sniffing out any form of AGI out there 😂).
+
+## My feelings of LLM 'Domination' as a university student
+
+Now, I have to admit that LLMs are efficient in saving numerous man hours, days and weeks to implement code and text to solve real-world decisions, especially in repetitive and basic taskings. However, during pre-LLM days where I had to write code by hand, the fact that LLMs (as of 2026) can generate engineer-verified code at superhuman speeds feels a bit of an 'insult' to me, as I remembered spending numerous hours debugging systems by hand during my polytechnic days. One notable example is me constantly having to spend painful hours debugging an intranet website (made using HTML/CSS/JavaScript) for my polytechnic FYP project — I remembered the times where I had to spend hours and days just to scroll through the entire codebase to find a bug that could be as simple as a formatting error!
+
+While I appreciate reliable LLMs that could solve this issue in a matter of seconds, it sort of strips away the joy of having to code by hand that can be especially used to solve business problems. I also went to some open houses at some companies and many of the staff and interns claimed that they primarily don’t write code manually anymore — they transitioned more towards prompt engineering to perform software engineering decisions.
+
+However, knowing that I'm currently in my 3rd year in university, LLMs have become so powerful now that they have the ability to ‘outsmart’ many school assignments, especially for programming assignments. Because of this, LLMs have made it so easy for me and many others to rely on them too much, so much to the point that we constantly treat LLMs like calculators. As a result, there was a high risk of me getting coding amnesia, as there are times that I did not need to write huge amounts of code, especially when I wanted to save time in developing things.
+
+There was one time that it got noticeably bad to the point where I had to be reminded in one of my JavaScript coding interviews (I had to implement deepEqual(a,b) — and this was my very first time I encountered this question, but with my logical intuition and with my interviewer’s help, I suddenly managed to pass the interview and move to the hiring manager round!) to get the right syntax as I have not manually written JavaScript in weeks/months while doing LeetCode-style questions! Some of the reminders I got were:
+
+\`\`\`javascript
+typeof obj, not typeof(obj)
+
+Array.isArray(obj) if obj is an array
+
+for (let i = 0;i<Object.keys(obj).length;i++) {
+ // … iterate keys[i]
+}
+\`\`\`
+
+After this experience, it felt rather 'insulting' to me, knowing that I had been coding with HTML, CSS and JavaScript for a large portion of my time (especially during my polytechnic days). So, as a result, revising and knowing the fundamentals of these technologies in 2026 can feel like doing insane math calculations by hand without using a calculator!
+
+I would say that it is very important to be very sharp in our fundamentals, especially for coding syntax and technical foundations. With LLMs making it very easy to search up the right answer, we humans are biologically wired to go towards the path of least resistance, where we pretend that we understood the concepts by passively reading. But the truth is, most of us don’t fully understand the entire concept at all, because LLMs have become convincing enough to make us think we know.
+
+As a result, I'm constantly worried about how I, who has never formally stepped foot into my first ever full-time role, will embark on my career. Many of us have become so spoiled by LLMs 'spoonfeeding' us in our daily lives that it would severely affect our learning. I have wanted to break the habit numerous times because I genuinely want to know the concepts first before I finally make my own formulated decisions.
+
+Because of this, as we are constantly moving towards the agentic world, we must not only think of a way that we can leverage LLMs to the fullest extent, but also experience the hardships of trying to understand unfamiliar concepts for us to fully grasp the full picture. At the same time, I think it's best if we move away from traditional interview-style questions where we have to write code by hand, as I believe that their primary purpose is to capture the thinking process of an applicant, and it’s not always about the number of test cases passed in a live coding interview.
+
+## AI Coding Agents
+
+As LLMs constantly evolve, they eventually get used as AI agents for IDEs, such as VSCode, with a core goal of greatly speeding up development of code. These can particularly be used in IDE extensions where code would be automatically generated based on the input we put in the prompt. However, after trying these agents for a while, I have begun to notice that my rate of production is still not the most efficient — they do not generate code 100% the way I wanted to implement. I still have to spend a considerable amount of time debugging many lines of code just to ensure that everything runs seamlessly.
+
+Knowing that I found out that many industries have already implemented this in their work tasks, I have to pick up prompt engineering skills, which is basically learning how to type prompts that are the most accurate according to your needs of a certain type of coding solution (and there are job applications that explicitly look for this too!). This is in stark contrast to developers who are solely tasked to write code by hand, which might result in layoffs in numerous companies. On the other side, I have heard that there are many other companies that have enforced AI bans due to security reasons.
+
+![Kiro Crew Interface](/blogs/ai/kiro_crew.png)
+
+My mentor recently introduced me to Kiro through this video, and even though I haven't dived deep into it myself yet, seeing the capabilities of Kiro Crew honestly blew my mind. It can perform tasks that would normally take numerous manual man-hours, such as solving programming bugs, in seconds or minutes.
+
+For instance, Kiro Crew handles bugs without you needing to open the editor, since those bugs are listed directly in the Issue Radar app. It can also execute and self-correct without repeated prompting. It spawns sub-agents to reproduce the bug, edit the files, run the test suite, and read any failure logs, looping through retries across saved checkpoints until the checks pass. Finally, by the time you check back in, the crew has already opened a pull request with a full trail of what it changed, and your job is no longer manually scanning for formatting errors line by line.
+
+## Where we go from here
+
+To summarize, we are now at a stage where AIs leverage AIs to make AIs that simply make it easy to stop writing code by hand. As a result, I heard that there are so many people on YouTube who were pursuing a career in tech giving up because 'AI won'. What I meant about how 'AI won' was that AIs (particularly LLMs) have gone to the stage where they can do unimaginable things that would be seen as impossible for pre-LLM era standards.
+
+Some notable examples include GPT-6 creating a Minecraft clone in minutes from a single prompt, as well as a researcher who claims to have finally solved the Riemann Hypothesis after it was left unsolved for more than 100 years! While I understand where they are coming from, including me, I share a similar sentiment that I lost the joy where hands-on programming seems genuinely fun and exciting to do at times, especially when it comes to arriving at the right solution. However, like I said earlier, it is crucial for us to hone the core fundamentals, even though the state of AI has made it ridiculously difficult to maintain that level of discipline and motivation.
+
+Additionally, we should strongly consider the ethics revolving around AIs. One shocking piece of news I found out was that about 50% of new Steam games are either AI-generated / AI-assisted, and a huge chunk of AI usage is used for generating images and artwork to fit the style of the game. To me, it feels sad, knowing that traditionally, developers usually pay artists who make texture resources for the game as they spend numerous hours of their free time making them. Because of this, I also think that we should truly respect the work behind what people have created for us to make our lives better.
+
+At the end of the day, it's important to stay updated with the current news of future technological advances, because technology is constantly changing rapidly over time. We experienced the burst of the Dot-com bubble in 2000 (I wasn't even born yet 😂), and now we are experiencing the AI bubble. I have to admit that I genuinely get anxious over rapid AI improvements over time, and like how so many people became accustomed to life after the burst of the Dot-com bubble, I think that we should learn how to embrace the positive sides of using AI to make our lives easier.
+
+Right now, as I write this blog, we are only about 4 years into LLMs, and we are still early in seeing what AI could eventually do. Still, human civilization is going to be pretty much the same for the next hundreds or thousands of years, so we should mainly treat every single piece of technology like tools and weapons to solve mysteries, decisions and problems in our daily lives.
+                    `,
+                    "imgThumbnailURL":"/blogs/ai/codex.png"
+                },
                 {
                     "title":"Reminiscing My Days as a Teen YT Content Creator",
                     "date":new Date("2026-09-01T00:00:00.000Z"),

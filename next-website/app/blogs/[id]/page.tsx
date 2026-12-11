@@ -368,7 +368,7 @@ export default function BlogPiece() {
                                 if (isInline) {
                                     return (
                                         <code
-                                            className={`px-1.5 py-0.5 rounded text-xs font-mono ${
+                                            className={`px-1.5 py-0.5 rounded text-lg font-mono ${
                                                 currentTheme === "D"
                                                     ? "bg-stone-900 text-olive-300"
                                                     : "bg-stone-100 text-olive-800"
@@ -384,7 +384,7 @@ export default function BlogPiece() {
                                     <div className="relative group my-2">
                                         {/* header bar with download button */}
                                         <div
-                                            className={`flex justify-between items-center px-3 py-1.5 rounded-t-lg text-xs border-b ${
+                                            className={`flex justify-between items-center px-3 py-1.5 rounded-t-lg text-sm border-b ${
                                                 currentTheme === "D"
                                                     ? "bg-stone-900 border-stone-800 text-stone-400"
                                                     : "bg-stone-200 border-stone-300 text-stone-600"
@@ -409,14 +409,14 @@ export default function BlogPiece() {
                                                 }}
                                                 className="flex items-center gap-1 hover:text-white transition-colors cursor-pointer"
                                             >
-                                                <Download size={12} />
+                                                <Download size={16} />
                                                 <span>Download .{language || "txt"}</span>
                                             </button>
                                         </div>
 
                                         {/* code content */}
                                         <pre
-                                            className={`p-2.5 rounded-b-lg text-xs overflow-x-auto ${
+                                            className={`p-2.5 rounded-b-lg text-lg overflow-x-auto font-bold ${
                                                 currentTheme === "D"
                                                     ? "bg-stone-900 text-stone-200"
                                                     : "bg-stone-100 text-stone-800"
