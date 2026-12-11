@@ -1,7 +1,7 @@
 "use client"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
-import { content, IS_DEBUG, projectSkillsTabsDark, projectSkillsTabsLight, skills } from "./globals";
+import { additionalCanvasFunctions, additionalCanvasThemes, content, IS_DEBUG, projectSkillsTabsDark, projectSkillsTabsLight, skills } from "./globals";
 import Chatbot from "./components/Chatbot/Chatbot";
 import Canvas3D from "./components/Canvas3D";
 
@@ -39,6 +39,7 @@ import { RiCarouselView } from "react-icons/ri";
 import { useChat } from "@ai-sdk/react";
 import Lenis from "lenis";
 import CanvasClearer from "./components/CanvasClearner";
+import AdditionalCanvas from "./components/AdditionalCanvas";
 
 export default function Home() {
     // STATES
@@ -81,6 +82,7 @@ export default function Home() {
     const transitionClasses = `transition-all ease-in-out duration-500`;
 
     const [currentDiv, setCurrentDiv] = useState("");
+
 
     // AUTO SET THEME BASED ON BROWSER'S THEME PREFERENCES
     useEffect(() => {
@@ -761,6 +763,10 @@ export default function Home() {
                 <View.Port />
                 <Preload all/>
             </Canvas>
+            {/* <AdditionalCanvas
+                canvasFunction={additionalCanvasThemes.christmas}
+                canvasFunctionArgs={[]}
+            /> */}
         </div>
     )
 }
