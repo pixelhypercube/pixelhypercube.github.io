@@ -1554,7 +1554,7 @@ Thanks for stopping by and enjoy your stay!`,
                 "Stay curious."
             ],
             "customNoticeDialog": {
-                "message":"I've got more articles that I'm planning to work on, so stay tuned for future updates!",
+                "message":"I've got more blogs that I'm planning to work on, so stay tuned for future updates!",
                 "model":blogs_construction
             }, // for custom blog msg dialog
             "blogTagCategories": {

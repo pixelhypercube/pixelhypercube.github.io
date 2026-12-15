@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { AArrowDown, AArrowUp, ArrowLeft, Calendar, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, Timer, WindArrowDown } from "lucide-react";
 import { helperFns } from "../helpers";
+import { useParams } from "next/navigation";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -104,7 +105,8 @@ function BlogButton<T extends unknown[]>({
 }
 
 export default function BlogPiece() {
-    const [id, setId] = useState(0); 
+    const params = useParams();
+    const id = params.id;
 
     // STATES
     const { selectedLanguage, setSelectedLanguage } = useLanguage();
@@ -163,9 +165,13 @@ export default function BlogPiece() {
         }
     }, [currentTheme]);
 
+    if (!id) return (<div>
+        <h1>Sorry! We are unable to load the blog!</h1>
+    </div>);
+
     const blogObj = content[selectedLanguage]["blogs"];
     const blogsList = blogObj["blogsList"];
-    const blogInfo = blogsList[id];
+    const blogInfo = blogsList[parseInt(id[0])];
 
     const {title, date, blogTextHTML, imgThumbnailURL} = blogInfo;
 
