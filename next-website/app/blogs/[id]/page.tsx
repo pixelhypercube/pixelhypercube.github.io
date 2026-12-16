@@ -7,6 +7,7 @@ import { content, getCurrWindowSizeIndex } from "@/app/globals";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
 import { AArrowDown, AArrowUp, ArrowLeft, Calendar, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, Timer, WindArrowDown } from "lucide-react";
 import { helperFns } from "../helpers";
 import { useParams } from "next/navigation";
@@ -173,7 +174,7 @@ export default function BlogPiece() {
     const blogsList = blogObj["blogsList"];
     const blogInfo = blogsList[parseInt(id[0])];
 
-    const {title, date, blogTextHTML, imgThumbnailURL} = blogInfo;
+    const {title, date, blogTextHTML, imgThumbnailURL, showThumbnailInBlog} = blogInfo;
 
     // READING TIME
     const readingTime = helperFns.calcReadingTime(blogTextHTML);
@@ -211,7 +212,7 @@ export default function BlogPiece() {
                     {/* image overlay */}
                     <div 
                     className="absolute inset-0 -z-20  bg-cover bg-center"
-                    style={{backgroundImage:`url(${imgThumbnailURL})`}}
+                    style={{backgroundImage:`${showThumbnailInBlog ? `url(${imgThumbnailURL})` : `none`}`}}
                     ></div>
                     {/* gradient overlay */}
                     <div 
@@ -305,6 +306,7 @@ export default function BlogPiece() {
                     <div style={{fontSize:`${fontSizeScale*1.2}rem`}}>
                         <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
+                        rehypePlugins={[rehypeRaw]}
                         components={{
                             // headings
                             h1: ({ children }) => (
@@ -492,11 +494,13 @@ export default function BlogPiece() {
                                     {children}
                                 </li>
                             ),
-                            img: ({ src, alt }) => (
+                            img: ({ src, alt, width }) => (
                                 <figure className="my-6 flex flex-col items-center gap-2">
                                     <img
                                     src={src}
                                     alt={alt || ""}
+                                    width={width}
+                                    style={{ width: width ? `${width}px` : undefined, height: "auto" }}
                                     className={`my-6 ${getCurrWindowSizeIndex(windowSize) <=2 ? "w-full" : "w-3/4"} rounded-xl object-cover`}
                                     loading="lazy"
                                     />

@@ -8,6 +8,7 @@ import { View, Preload } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import Canvas3D from "../components/Canvas3D";
 import CanvasClearer from "../components/CanvasClearner";
+import { X } from "lucide-react";
 
 export default function Blog() {
     // STATES
@@ -15,20 +16,51 @@ export default function Blog() {
     const [currentTheme, setCurrentTheme] = useState("D");
     const [layoutWidth, setLayoutWidth] = useState("N");
 
+    const [tagFilters, setTagFilters] = useState<string[]>([]);
+
     // REFS
     const containerRef = useRef<HTMLDivElement>(null);
     const navbarRef = useRef<HTMLDivElement>(null);
     const headerRef = useRef<HTMLElement>(null);
 
+
     // const footerContent = content[selectedLanguage]["footer"];
     const blogObj = content[selectedLanguage]["blogs"];
     const blogsList = blogObj["blogsList"];
 
+    const blogFilterComponent = blogObj["filterComponent"]
+    const blogFilterComponentHeader = blogFilterComponent["header"];
+    const blogFilterComponentTagsHelp = blogFilterComponent["tagsHelp"];
+
     const transitionClasses = `transition-all ease-in-out duration-500`;
 
+    // CUSTOM NOTICE DIALOG
     const customNoticeDialog = blogObj["customNoticeDialog"];
     const customNoticeMessage = customNoticeDialog["message"];
     const customNoticeModel = customNoticeDialog["model"];
+
+     // SEARCH DIALOG
+    const searchDialog = blogObj["searchDialog"];
+    const searchMessage = searchDialog["message"];
+    const searchModel = searchDialog["model"];
+
+    const blogTags = blogObj["blogTags"];
+    const blogTagCategories = blogObj["blogTagCategories"];
+
+    const handleTagFilterToggle = (tagName: string) => {
+        // REMOVE
+        if (tagFilters.indexOf(tagName) !== -1) {
+            const newTags = [...tagFilters];
+            newTags.splice(newTags.indexOf(tagName),1);
+            setTagFilters(newTags);
+        
+        // ADD
+        } else {
+            const newTags = [...tagFilters];
+            newTags.push(tagName);
+            setTagFilters(newTags);
+        }
+    }
 
     // AUTO SET THEME BASED ON BROWSER PREFERENCES
     useEffect(() => {
@@ -204,6 +236,11 @@ export default function Blog() {
         };
     },[]);
 
+    const currBlogsList = blogsList.filter((blog: any)=>{
+                                return tagFilters.length===0 || 
+                                tagFilters.some((tag)=>blog.tags.includes(tag))
+                            });
+
 
     return (
         <div 
@@ -268,9 +305,63 @@ export default function Blog() {
 
                     <main className={`${layoutWidth === "N" ? "xl:w-6/9 w-8/9" : "w-8/9"} mx-auto my-24 ${transitionClasses}`}>
                         
+                        {/* FILTER */}
+                        <div>
+                            <h2 className="m-0">{blogFilterComponentHeader}</h2>
+                            <p className="mb-4 font-light italic">{blogFilterComponentTagsHelp}</p>
+                            <div className="flex flex-wrap gap-2">
+                                {
+                                    Object.keys(blogTags).map((tagName: string, index: number)=>{
+                                        const category = blogTags[tagName]["category"];
+                                        
+                                        // get colors for each cate
+                                        let bgColor = currentTheme==="D" ? 
+                                        blogTagCategories[category]["color"]["bg"]["dark"] : 
+                                        blogTagCategories[category]["color"]["bg"]["light"];
+                                        let borderColor = currentTheme==="D" ? 
+                                        blogTagCategories[category]["color"]["border"]["dark"] : 
+                                        blogTagCategories[category]["color"]["border"]["light"];
+                                        let textColor = currentTheme==="D" ? 
+                                        blogTagCategories[category]["color"]["text"]["dark"] : 
+                                        blogTagCategories[category]["color"]["text"]["light"];
+                                        
+                                        return (
+                                            <div className={`
+                                            border
+                                            p-2 rounded-full
+                                            text-sm
+                                            flex
+                                            items-center gap-2
+                                            transition-all ease-out duration-150
+                                            cursor-default
+                                            ${tagFilters.length===0 || tagFilters.indexOf(tagName) !== -1 ? 
+                                                "opacity-100" : 
+                                                "opacity-60"}
+                                            `}
+                                            style = {
+                                                {
+                                                    backgroundColor:bgColor,
+                                                    borderColor:borderColor,
+                                                    color:textColor
+                                                }
+                                            }
+                                            key={`tag-${index}`}
+                                            onClick={()=>{
+                                                handleTagFilterToggle(tagName);
+                                            }}
+                                            >
+                                                {tagName}
+                                            </div>
+                                        )
+                                    })
+                                }
+                            </div>
+                        </div>
+
+                        <hr className="border-stone-500 my-4" />
 
                         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-6">
-                            {blogsList.map((blog: any, index: number) => {
+                            {currBlogsList.map((blog: any, index: number) => {
                                 const { title, date, tags, blogTextHTML, imgThumbnailURL } = blog;
                                 return (
                                     <BlogObj
@@ -288,27 +379,49 @@ export default function Blog() {
                             })}
                         </div>
 
-                        {/* CUSTOM MESSAGE IF APPLICABLE */}
                         {/* {
                             customNoticeMessage && <div className={`p-4 mb-8 rounded-2xl border border-stone-500 ${currentTheme === "D" ? "bg-stone-800" : "bg-stone-300"} ${transitionClasses}`}>
                             <p className="text-md italic">{customNoticeMessage}</p>
                         </div>
                         } */}
-                        <div className="relative flex flex-col justify-center items-center h-80 w-full">
-                            {customNoticeModel && (
-                                <Canvas3D 
-                                    autoRotateSpeed={0}
-                                    voxelJson={customNoticeModel}
-                                    className="h-full w-full"
-                                />
-                            )}
 
-                            {customNoticeMessage && (
-                                <p className="text-md italic text-center">
-                                    {customNoticeMessage}
-                                </p>
-                            )}
-                        </div>
+                        {/* DIALOGS */}
+                        {
+                            currBlogsList.length>0 ? (
+                                <div className="relative flex flex-col justify-center items-center h-80 w-full">
+                                    {customNoticeModel && (
+                                        <Canvas3D 
+                                            autoRotateSpeed={0}
+                                            voxelJson={customNoticeModel}
+                                            className="h-full w-full"
+                                        />
+                                    )}
+
+                                    {customNoticeMessage && (
+                                        <p className="text-md italic text-center">
+                                            {customNoticeMessage}
+                                        </p>
+                                    )}
+                                </div>
+                            ) :
+                            (
+                                <div className="relative flex flex-col justify-center items-center h-80 w-full">
+                                    {searchModel && (
+                                        <Canvas3D 
+                                            autoRotateSpeed={0}
+                                            voxelJson={searchModel}
+                                            className="h-full w-full"
+                                        />
+                                    )}
+
+                                    {searchMessage && (
+                                        <p className="text-md italic text-center">
+                                            {searchMessage}
+                                        </p>
+                                    )}
+                                </div>
+                            )
+                        }
                     </main>
 
                     <footer className={`${currentTheme === "D" ? "bg-stone-800" : "bg-stone-400"} text-center ${transitionClasses} py-12`}>

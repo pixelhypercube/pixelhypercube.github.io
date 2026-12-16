@@ -129,6 +129,7 @@ import lego_mindstorms from "./voxelModels/edu/acsbr/activities/lego_mindstorms.
 
 // blogs 
 import blogs_construction from "./voxelModels/blogs/construction.json";
+import blogs_search from "./voxelModels/blogs/search.json";
 
 import { 
   DiJavascript1, DiPython, DiHtml5, DiCss3, DiReact, DiNodejsSmall, DiPostgresql, DiMysql, 
@@ -1557,6 +1558,10 @@ Thanks for stopping by and enjoy your stay!`,
                 "message":"I've got more blogs that I'm planning to work on, so stay tuned for future updates!",
                 "model":blogs_construction
             }, // for custom blog msg dialog
+            "searchDialog": {
+                "message": "Apologies! I couldn't find any blogs matching your selected filters. Try adjusting your filters or selecting different tags!",
+                "model": blogs_search
+            }, // when there's no results after filtering
             "blogTagCategories": {
                 "Personal": {
                     "color": {
@@ -1655,7 +1660,102 @@ Thanks for stopping by and enjoy your stay!`,
                     "category": "Technology"
                 }
             },
+            "filterComponent": {
+                "header":"Filter By",
+                "tagsHelp": "Click on a tag to filter, and click it again to remove it!"
+            },
             "blogsList": [
+                {
+                    "title":"2026 Unwrapped",
+                    "date":new Date("2026-12-17T00:00:00.000Z"),
+                    "tags":["Personal","Reflections"],
+                    "blogTextHTML":`
+
+Looking back at 2026, I would say that this year was just another one of my "rollercoaster years". I have accomplished many of the goals I wanted to achieve this year and experienced some challenges and setbacks along the way. I would say that this year has helped me grow more as a person and that I have learned more about myself. Before we get into the highlights of this year, I'd like to start off with the less pleasant experiences and challenges I faced throughout the year.
+
+<hr class="border-stone-500 my-4"/>
+
+First, to save the good parts for last, let's start by sharing the challenges I faced this year.
+
+#### 1. Anxiety around AI and my career decisions
+
+Knowing that LLMs and AI agents are taking over the world, I have started thinking constantly about what my career might look like in the near future. During my career, I would most likely be working with AI agents that proceed to make software engineering decisions instead of writing code. Knowing that this is what I'm likely going to deal with in the near future, I am constantly worried that my interests and passion for web development might dwindle over the years.
+
+<img  src="/blogs/ai/kiro_crew\.png"  alt="Kiro Crew - an open-source AI agent workspace"  width="800" />
+
+Technology is constantly evolving at such an unprecedented rate that we constantly have to adapt to numerous new changes in how we interact and work with technology. During my youth, I liked to experiment with 'coding' logic, where I enjoyed working with Minecraft Command Blocks and Redstone contraptions, taking inspiration from SethBling's creations. However, it seems that so many software engineers in firms around the world are now switching to prompt and agentic engineering, which is completely different from the code I used to learn and write independently.
+
+LLMs have become insanely good at writing production-level code nowadays. For instance, GPT-6 can create a Minecraft game within a single prompt. Knowing that these things are already happening, it sort of feels like AI has stabbed me because it has the capability to produce code at superhuman levels, sometimes allowing us to get our ideas across without having to think too much about the implementation. As a result, I became very vulnerable to coding amnesia, which became evident during my very first live technical interview at TikTok. However, knowing that I'm a CS student, it is very important for me to at least understand the fundamentals so that I can debug legacy systems independently by recognising where the code goes wrong.
+
+#### 2. Academic challenges and university pressure
+
+Since I'm already taking numerous modules that are considered very demanding and challenging, there are certain periods when I struggle to stay motivated to do well in these modules. Adding to this, I had to deal with modules that were particularly demanding in terms of the time they required, such as Software Engineering. I felt like I had a huge weight on my shoulders. This eventually resulted in me failing one of my modules, Operating Systems, partly because I lacked the motivation to study the module and did not manage my mental health particularly well. My CGPA has sort of slipped, but thanks to FGO, I have been able to maintain my CGPA at least a little bit! Ideally, I should have managed my mental health better during that semester, as I could have found better ways to cope with the challenges I was facing at the time.
+
+Knowing that the tech world does not necessarily reward you based on how well you did in school, there were times when my motivation for studying started to dwindle. This was especially apparent after I attended an open house at Autodesk, where I could see that the culture rewards and recognises employees who are great at their jobs, rather than simply their ability to do well in school. However, that doesn't mean that you shouldn't care about academics at all, because you still have to pass your modules to progress to the next ones and graduate from university safely.
+
+Additionally, I recommend spending your holidays or a chunk of your free time working on your personal side projects (not cloning someone else's repository or reusing your hackathon projects!!!), because that was likely what helped me get shortlisted for an interview at TikTok!
+
+#### 3. Motivation swings and distractions
+
+Throughout this year, I feel that I could have managed my time much better, especially when it came to focusing on completing important tasks related to my studies and career. I noticed that I sometimes struggle to regulate how much time I spend on activities that I genuinely enjoy.
+
+For instance, ever since I got back into speedcubing (likely because I wanted to find an outlet to reduce my anxieties over AI haha), I have found myself spending much more time speedsolving than I initially intended because I enjoy not only the process of solving Rubik's Cubes, but also breaking my personal records and chasing several new personal bests. Because of this, it can sometimes be tough for me to put the cube down and redirect my attention towards other important responsibilities.
+
+Additionally, I have quite a few things that I want to pursue simultaneously, such as coming up with ideas for more personal projects, researching the latest tech news and frameworks, running and going to the gym. While I'm generally satisfied that I have so many activities to keep me occupied during my free time, I sometimes find it a bit difficult to prioritise them effectively.
+
+Looking back, I think I could have made much better use of my time by minimising unnecessary distractions and being more intentional about how I allocate my attention. After all, there's nothing wrong with having multiple hobbies and interests. In fact, I believe they are crucial to living a fulfilling and well-rounded life, especially when you eventually enter the workforce, where you might not always have as many opportunities to explore new interests. However, I should also learn when to prioritise my responsibilities over them.
+
+<hr class="border-stone-500 my-4"/>
+
+And finally, here are some of the pleasant things I experienced this year!
+
+#### 1. I completed my first overseas sub-4-hour full marathon!
+
+<div class="flex items-center justify-center gap-4">     
+<img 
+src="/blogs/wrapped/full_marathon_finish.gif" 
+alt="Full marathon finish line @ Tainan - 3 hours and 34 minutes!"
+width="400"/>
+<img src="/blogs/wrapped/full_marathon_6th_place.png" 
+alt="Got in 6th place for my age & gender division!" 
+width="400"
+/> 
+</div>
+
+At the very start of this year, I wanted to set a personal goal for myself - to challenge myself to break the sub-4-hour barrier for the full marathon after three whole years! My previous full marathon was the SCSM 2023, where I completed it in a net time of 4 hours and 49 minutes (barely under 4 hours and 50 minutes!). To be honest, my training wasn't ideal at all because, when I registered, the half-marathon ticket just happened to be more expensive than the full-marathon ticket :>
+
+So, instead of suffering in the hot and humid weather in Singapore, I decided that I had had enough of marathons and races in Singapore, so I headed over to Taiwan to complete my second marathon. I chose to participate in the 2026 Taiwan International Marathon in Tainan because I found the temperature and road conditions to be ideal for breaking my personal best. The temperature was around 14-18°C during my run, and most of the roads were relatively straight. Thanks to these conditions, along with my more consistent training habits, I managed to break the sub-4-hour barrier by a respectable margin, finishing in 3 hours and 34 minutes! Additionally, I managed to clinch sixth place in my age and gender division!
+
+#### 2. The launch of the fourth iteration of my website!
+
+After spending quite some time thinking about what I should include on my new website, I have finally managed to launch the fourth iteration of my website! The main reason why I decided to launch a new version of my website was that I wanted to catch up with current skill sets and use LLMs to develop my personal AI chatbot, as recommended by my mentor! At the same time, I wanted to find a way to render 3D voxels across my entire site because I wanted to showcase my fascination with cubic objects, such as the voxels found in Minecraft! I hope the new website conveys these ideas well, and I'm looking forward to making more interesting projects along the way, especially those that rely on agentic workflows, knowing that we're nearing 2027!
+
+The reason why I particularly mentioned this is that I wanted this to not only be a site where I could write about my experience, education and skills, but also let people find out more about who I am as a person! I hope that this new website of mine conveys all of this throughout the site!!
+
+#### 3. I broke numerous speedcubing personal bests!
+
+<img src="/blogs/wrapped/333_oh_12.01.gif" alt="3x3 Rubik's Cube solved in 12.01 seconds with one hand!" width="400" />
+
+Ever since I got back into speedcubing, I have broken numerous personal bests across different events, ranging from 3x3 to 7x7, as well as 3x3 one-handed solving. Some of my favourites include achieving a low sub-10 average of 5 for the 3x3 Rubik's Cube, as well as getting a 12.01-second single and a 19.45-second average of 5 for one-handed solving (even though my finger tricks aren't the most ideal)! At the same time, I bought a lot of new puzzles because I wanted to stay in tune with the latest hardware and explore new possibilities for improving my speedcubing times!
+
+#### 4. Getting leaner and carrying myself better
+
+Over this year, I managed to take control of my diet and get all the way down to an estimated 10-11% body fat after cutting from my previous bulk! I would say that experiencing this level of fitness has helped me a lot in terms of my mental health, as well as my self-confidence. For instance, I became less hesitant to approach professors with questions, whereas I would previously have been too shy to approach others for help. At the same time, exercising and moving around felt lighter and easier for me because I felt more comfortable carrying out my daily activities!
+
+If you're wondering how I managed to reach this stage, I initially prioritised running around 4-6 times a week, with approximately 8-12 km per run during the first half of the year. Later, I reduced my running frequency to around twice a week, with approximately 5-10 km per run, to accommodate my lean bulk. Looking back, I'm happy that I've become more confident in how I see myself in the mirror and that I've become more proactive about finding better ways to improve myself!
+
+#### 5. I finally got my resume visible by Big Tech!
+
+Even though this job market is already one of the most brutal ones I've ever experienced, I somehow managed to get a foot in the door and score an interview! Even though the interview rounds I went through weren't ideal for me to secure this internship because I also had exams around this time, I felt like I learned a lot about what I really need to prepare for technical interviews like these. To be honest, I did not expect this to happen, as I was sort of hoping that they were not bothering me at all in the first place :>
+
+### Key takeaways
+
+Like my previous years, this was indeed one of my "rollercoaster years", judging by the way I had structured this blog. This year has taught me how to better manage my well-being and relationships, while also helping shape me into the person I am today. I hope that in 2027, things will become even more interesting and that I'll get to experience many more fun things in life! Also, thanks for bearing with me throughout this blog, given that I had a lot to unpack about the uncertainties around how AI is evolving in a rapidly changing digital world!
+
+                    `,
+                    "imgThumbnailURL":"/blogs/wrapped/2026_unwrapped.png",
+                    "showThumbnailInBlog": false,
+                },
                 {
                     "title":"My thoughts on the evolution of LLMs and how the agentic world is taking over",
                     "date":new Date("2026-12-12T00:00:00.000Z"),
@@ -1728,7 +1828,8 @@ At the end of the day, it's important to stay updated with the current news of f
 
 Right now, as I write this blog, we are only about 4 years into LLMs, and we are still early in seeing what AI could eventually do. Still, human civilization is going to be pretty much the same for the next hundreds or thousands of years, so we should mainly treat every single piece of technology like tools and weapons to solve mysteries, decisions and problems in our daily lives.
                     `,
-                    "imgThumbnailURL":"/blogs/ai/codex.png"
+                    "imgThumbnailURL":"/blogs/ai/codex.png",
+                    "showThumbnailInBlog": true,
                 },
                 {
                     "title":"Reminiscing My Days as a Teen YT Content Creator",
@@ -1779,7 +1880,7 @@ PixelHyperCuber (or PHCuber for short) is a YouTube channel that is dedicated to
 
 > Hey guys, I'm PixelHyperCuber, also known as PHCuber. This channel is dedicated to speedcubers and people who would like to know more about cubing. I'm a speedcuber and I also love puzzle collecting. On this channel I usually do unboxings, reviews, tutorials and more fun stuff including solves from competitions. I usually post videos 1-2 times per week and it depends whether I'm free or not. If you have any questions or suggestions to improve on my channel you can leave it down below in the comments section in any of my videos. If you're finding me on social media you can like me on Facebook, follow me on Instagram and Twitter and the links to all of those will be in the description. If you really like my videos subscribe to stay tuned.
 
-So yeah, looking back at this particular script I made in mid-2016, I would say that it defined who I was at that certain period of time — I was very interested in sharing my passion in speedcubing and my fascination with twisty puzzles to the world by uploading YT videos and posting Rubik's Cube photos and videos on my IG page. The one thing that stood out to me at the time was that I explicitly stated that I accepted constructive feedback from viewers on how to improve my videos to further achieve my goal of increasing viewer satisfaction and retention —  the things I prioritized over the raw number of views and subscribers after making the rookie mistake of 'begging' for people to subscribe to my channel numerous times before. I will explain each category of the videos I uploaded onto my channel, alongside what so many other YouCubers (speedcubing/twisty puzzle YouTubers) did during that time.
+So yeah, looking back at this particular script I made in mid-2016, I would say that it defined who I was at that certain period of time — I was very interested in sharing my passion in speedcubing and my fascination with twisty puzzles to the world by uploading YT videos and posting Rubik's Cube photos and videos on my IG page. The one thing that stood out to me at the time was that I explicitly stated that I accepted constructive feedback from viewers on how to improve my videos to further achieve my goal of increasing viewer satisfaction and retention —  the things I prioritized over the raw number of views and subscribers after making the beginner mistake of 'begging' for people to subscribe to my channel numerous times before. I will explain each category of the videos I uploaded onto my channel, alongside what so many other YouCubers (speedcubing/twisty puzzle YouTubers) did during that time.
 
 ##### Unboxings
 
@@ -1875,7 +1976,8 @@ Looking back, it was an awesome journey and I definitely enjoyed my time running
 
 > If you have read this far, you deserve my RESPECT! I just realized this turned out much longer than I thought it would, mostly because this was something personal to me and a big factor in shaping who I am right now. Thanks for following through this journey with me!
 `,
-                    "imgThumbnailURL":"/blogs/yt.png"
+                    "imgThumbnailURL":"/blogs/yt.png",
+                    "showThumbnailInBlog": true,
 
                 }
             ] 
