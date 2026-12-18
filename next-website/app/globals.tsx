@@ -144,7 +144,7 @@ import {
   SiC, SiCplusplus, SiNextdotjs, SiTailwindcss, SiExpress
 } from 'react-icons/si';
 
-import { TbBrandCSharp } from 'react-icons/tb';
+import { TbBrandCSharp, TbCactus } from 'react-icons/tb';
 import { FaNetworkWired } from 'react-icons/fa';
 import { BsTypescript } from "react-icons/bs"
 
@@ -173,6 +173,12 @@ export const getCurrWindowSizeIndex = (width: number) : number => {
     return 0;
 }
 
+export interface AdditionalCanvasTheme {
+    setup: (canvas: HTMLCanvasElement) => void;
+    render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) => void;
+    themeSpecificIntervalFunctions: Record<string, (...args: any[]) => void>;
+}
+
 export const additionalCanvasFunctions = {
     drawCircle: (
         ctx: CanvasRenderingContext2D,
@@ -198,28 +204,327 @@ export const additionalCanvasFunctions = {
     ) => {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, width, height);
+    },
+
+    drawSnowflake: (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        size: number,
+        color: string,
+        rotation: number, // in radians
+    ) => {
+        const drawLine = (
+            x1: number,
+            y1: number,
+            x2: number,
+            y2: number,
+            width: number
+        ) => {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.stroke();
+        };
+
+        const drawBranch = (
+            startX: number,
+            startY: number,
+            angle: number,
+            length: number,
+            depth: number
+        ) => {
+            if (depth === 0 || length<2) return;
+
+            const endX = startX + Math.cos(angle)*length;
+            const endY = startY + Math.sin(angle)*length;
+
+            drawLine(startX,startY,endX,endY,Math.max(0.6,depth*0.7));
+
+            const branchLength = length*0.35;
+            const branchAngle = Math.PI/3;
+
+            const branchX = startX + Math.cos(angle)*length*0.65;
+            const branchY = startY + Math.sin(angle)*length*0.65;
+
+            drawBranch(branchX,branchY,angle-branchAngle,branchLength,depth-1);
+            drawBranch(branchX,branchY,angle+branchAngle,branchLength,depth-1);
+        };
+
+        ctx.save();
+
+        ctx.translate(x,y);
+        ctx.rotate(rotation);
+
+        for (let i = 0; i<6;i++) {
+            const angle = (Math.PI*2*i)/6;
+
+            drawBranch(0,0,angle,size,4);
+
+            const endX = Math.cos(angle)*size;
+            const endY = Math.sin(angle)*size;
+
+            drawLine(0,0,endX,endY,3);
+        }
+
+        ctx.restore();
+    },
+
+    clearCanvas: (ctx: CanvasRenderingContext2D) => {
+        ctx.reset();
     }
 };
 
+export class AdditionalCanvasObject {
+    ctx: CanvasRenderingContext2D
+    coords: [number, number];
+    r: number;
+    color: string;
+
+    speed: [number, number];
+    acc: [number, number];
+    gravity: [number, number];
+    rotation: number; // in radians
+    rotationSpeed: number; // in radians
+    constructor(
+        ctx: CanvasRenderingContext2D, 
+        x: number, 
+        y: number, 
+        r: number, 
+        color: string = "white",
+        rotation: number = 0,
+        rotationSpeed: number = 0,
+    ) {
+        this.ctx = ctx;
+        this.coords = [x,y];
+        this.r = r;
+        this.color = color;
+        this.rotation = rotation;
+        this.rotationSpeed = rotationSpeed;
+
+        this.speed = [0,0];
+        this.acc = [0,0];
+        this.gravity = [0,0.01];
+    }
+
+    // show() {
+    //     additionalCanvasFunctions.drawCircle(this.ctx,...this.coords,this.r,this.color);
+    // }
+
+    show() {}
+
+    update() {
+        this.acc = [this.gravity[0]+this.acc[0], this.gravity[1]+this.acc[1]];
+        this.speed = [this.acc[0]+this.speed[0],this.acc[1]+this.speed[1]];
+        this.coords = [this.speed[0]+this.coords[0],this.speed[1]+this.coords[1]];
+
+        this.acc = [0,0];
+        this.rotation += this.rotationSpeed;
+    }
+
+    isOutOfBounds(canvas: HTMLCanvasElement) {
+        return this.coords[0] < 0  || 
+            this.coords[0] > canvas.width ||
+        this.coords[1] < 0 ||
+        this.coords[1] > canvas.height;
+    }
+}
+
+export class Snow extends AdditionalCanvasObject {
+    terminalSpeed: [number, number];
+    terminalAcc: [number, number];
+    snowflakeType: string;
+    constructor(
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        r: number,
+        color: string = "white",
+        rotation: number = 0,
+        rotationSpeed: number = 0,
+        snowflakeType: string
+    ) {
+        super(ctx,x,y,r,color,rotation,rotationSpeed);
+        this.snowflakeType = snowflakeType;
+
+        this.speed = [
+            Math.random()*0.2-0.1,
+            Math.random()*0.4+0.2
+        ];
+        this.terminalSpeed = [5,5];
+        this.terminalAcc = [1,1];
+    }
+
+    show() {
+        super.show();
+        if (this.snowflakeType==="dust") 
+            additionalCanvasFunctions.drawCircle(this.ctx,...this.coords,this.r,this.color);
+        else if (this.snowflakeType==="snowflake")
+            additionalCanvasFunctions.drawSnowflake(this.ctx,...this.coords,this.r,this.color,this.rotation);
+    }
+
+    update() {
+        super.update();
+
+        const airResistance = 0.99;
+
+        this.speed = [
+            this.speed[0]*airResistance,
+            this.speed[1]*airResistance
+        ];
+
+        this.speed = [
+            this.speed[0] < 0 ? Math.max(this.speed[0],-this.terminalSpeed[0]) : Math.min(this.speed[0], this.terminalSpeed[0]),
+            this.speed[1] < 0 ? Math.max(this.speed[1],-this.terminalSpeed[1]) : Math.min(this.speed[1], this.terminalSpeed[1])
+        ];
+
+        this.terminalAcc = [
+            this.acc[0] < 0 ? Math.max(this.acc[0],-this.terminalAcc[0]) : Math.min(this.acc[0], this.terminalAcc[0]),
+            this.acc[1] < 0 ? Math.max(this.acc[1],-this.terminalAcc[1]) : Math.min(this.acc[1], this.terminalAcc[1])
+        ];
+    }
+
+    mouseEffect(mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) {
+        if (!isHovering) return;
+
+        const [mouseX, mouseY] = mouseCoords;
+        const dx = mouseX-this.coords[0];
+        const dy = mouseY-this.coords[1];
+        
+        const distance = Math.sqrt(dx**2 + dy**2);
+
+        const radiusBoundary = 120;
+
+        if (distance>=radiusBoundary || distance===0) return;
+
+        const nx = dx / distance;
+        const ny = dy / distance;
+
+        const strength = (1-distance/radiusBoundary) ** 2;
+        const force = 0.1;
+
+        // MOUSE MOVE
+        const mouseMoveForce = 0.1;
+
+        this.acc = [
+            -nx*strength*force + mouseSpeed[0]*mouseMoveForce*strength,
+            -ny*strength*force + mouseSpeed[1]*mouseMoveForce*strength
+        ];
+    }
+}
 export const additionalCanvasThemes = {
-    christmas: (canvas: HTMLCanvasElement) => {
-        if (!canvas) return;
+    christmas: {
+        objects: {
+            snowList: [] as Snow[]
+        },
+        setup: (canvas: HTMLCanvasElement) => {
+            if (!canvas) return;
 
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
 
-        // get all of the additional canvas functions
-        const { drawCircle, drawRect } = additionalCanvasFunctions;
+            
+            // mini delay to spawn snowflakes with right canvas width and height
+            setTimeout(()=>{
+                additionalCanvasThemes.christmas.themeSpecificIntervalFunctions.spawnSnowflakes(canvas,ctx,50,100)
+            });
 
-        // snowman
-        drawCircle(ctx, 100, 150, 30, "white");
-        drawCircle(ctx, 100, 105, 20, "white");
+            // const snowList = additionalCanvasThemes.christmas.objects.snowList;
 
-        // christmas tree
-        drawRect(ctx, 195, 180, 15, 40, "#795548");
-        drawCircle(ctx, 202, 145, 35, "#228B22");
+            // additionalCanvasThemes.christmas.themeSpecificFunctions.spawnSnowflakes(canvas,ctx,Math.floor(Math.random()*10+20));
+        },
+        themeSpecificIntervalFunctions: {
+            spawnSnowflakes: (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, minCount: number = 5, maxCount: number = 10) => {
+                // determine max number of snowflakes in arr
+                const maxSnowflakes = Math.floor(
+                    (canvas.width * canvas.height) / 15000
+                );
+
+                const snowList = additionalCanvasThemes.christmas.objects.snowList;
+
+                const remainingCount = Math.max(0, maxSnowflakes - snowList.length);
+
+                const finalCount = Math.min(
+                    remainingCount,
+                    Math.floor(Math.random()*(maxCount-minCount+1))+minCount
+                );
+
+                for (let _ = 0;_<finalCount;_++) {
+                    if (Math.random()<0.9) {
+                        additionalCanvasThemes.christmas.objects.snowList
+                        .push(new Snow(
+                            ctx,
+                            Math.floor(Math.random()*canvas.width),
+                            Math.floor(Math.random()*canvas.height),
+                            Math.random()*0.5+0.5,
+                            "rgba(255,255,255,0.5)",
+                            2*Math.random()*Math.PI-Math.PI,
+                            Math.random()*Math.PI-Math.PI*0.5,
+                            "dust",
+                        ));
+                    } else {
+                        additionalCanvasThemes.christmas.objects.snowList
+                        .push(new Snow(
+                            ctx,
+                            Math.floor(Math.random()*canvas.width),
+                            Math.floor(Math.random()*canvas.height),
+                            Math.random()*5+10,
+                            "rgba(255,255,255,0.02)",
+                            2*Math.random()*Math.PI-Math.PI,
+                            0.01*(2*Math.random()*Math.PI-Math.PI),
+                            "snowflake"
+                        ));
+                    }
+                }
+            },
+        },
+        render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) => {
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            const snowList = additionalCanvasThemes.christmas.objects.snowList;
+            
+            additionalCanvasFunctions.clearCanvas(ctx);
+
+            // console.log("MOUSE SPEED",mouseSpeed);
+               
+            // FOR LOOP FOR SNOW LIST
+            snowList.forEach((snow,idx) => {
+                snow.mouseEffect(mouseCoords, mouseSpeed, isHovering);
+
+
+                snow.update();
+                snow.show();
+
+                if (snow.isOutOfBounds(canvas)) {
+                    snowList.splice(idx,1);
+                }
+            });
+        }
     }
 };
+
+
+// accessible by new Date().getMonth()
+export const additionalCanvasThemeMonthsSelection = [
+    null, // Jan
+    null, // Feb
+    null, // Mar
+    null, // Apr
+    null, // May
+    null, // Jun
+    null, // Jul
+    null, // Aug
+    null, // Sep
+    null, // Oct
+    null, // Nov
+    additionalCanvasThemes.christmas, // Dec
+]; // depending on the month - null -> theme coming soon
+
+export const additionalCanvasCurrTheme = additionalCanvasThemeMonthsSelection[new Date().getMonth()];
 
 export const skills : Record<any, any> = {
     "languages": [
@@ -1520,39 +1825,47 @@ Thanks for stopping by and enjoy your stay!`,
             "textDecorationItems": [
                 "My thoughts",
                 "<article>",
+                "</article>",
                 "What I'm up to...",
-                "A little reflection",
-                "Behind the scenes",
-                "Current interests",
-                "Notes to self",
-                "The bigger picture",
-                "Somewhere in between",
+                "Currently thinking about this...",
+                "A little bit of everything",
+                "Notes from my journey",
+                "Things worth remembering",
                 "Ideas in progress",
+                "One thought at a time",
+                "function newBlog(...newContent) {},",
+                "const thoughts = [];",
+                "while (learning) { keepGoing(); }",
+                "console.log('Hello, world!');",
+                "npm run dev",
+                "git commit -m 'Another day, another step'",
+                "return personalGrowth;",
+                "if (curious) explore();",
+                "TODO: Figure things out",
+                "Building something new...",
+                "Under construction...",
+                "Loading thoughts...",
+                "404: Perfection not found",
                 "A work in progress",
-                "Life lately",
-                "From the archives",
-                "Looking back...",
-                "What's next?",
-                "Little discoveries",
-                "An ongoing journey",
-                "Personal log",
-                "Untold stories",
-                "The creative process",
-                "Building something",
-                "Curiosity.exe",
-                "Hello, world!",
-                "console.log('thoughts')",
-                "function reflect()",
-                "const ideas = []",
-                "{ still_learning }",
-                "<div class=\"thoughts\">",
-                "// TODO: figure it out",
-                "404: Lost in thought",
-                "Loading inspiration...",
-                "Under construction",
-                "Made with curiosity",
-                "Keep experimenting",
-                "Stay curious."
+                "Somewhere between logic and creativity",
+                "Curiosity never stops",
+                "Learning by doing",
+                "Still figuring things out",
+                "Progress over perfection",
+                "A collection of little moments",
+                "The journey continues...",
+                "Welcome to my corner of the internet",
+                "A digital scrapbook",
+                "Bits and pieces of my life",
+                "Thinking out loud",
+                "Ideas become projects",
+                "Every iteration counts",
+                "Version 2.0 in progress",
+                "/* Personal reflections */",
+                "// More to come...",
+                "{ creativity: true }",
+                "const future = undefined;",
+                "return <MyJourney />;"
             ],
             "customNoticeDialog": {
                 "message":"I've got more blogs that I'm planning to work on, so stay tuned for future updates!",

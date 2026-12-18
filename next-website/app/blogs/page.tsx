@@ -2,13 +2,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/app/components/LanguageContext";
 import Navbar from "@/app/components/Navbar";
-import { content } from "@/app/globals";
+import { additionalCanvasCurrTheme, additionalCanvasThemes, content } from "@/app/globals";
 import { BlogObj } from "./BlogComponents";
 import { View, Preload } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import Canvas3D from "../components/Canvas3D";
 import CanvasClearer from "../components/CanvasClearner";
 import { X } from "lucide-react";
+import AdditionalCanvas from "../components/AdditionalCanvas";
 
 export default function Blog() {
     // STATES
@@ -128,21 +129,29 @@ export default function Blog() {
     const textDecorationItems = blogObj["textDecorationItems"];
 
     const spawnTextThrottle = (minDelay: number = 500, maxDelay: number = 2000) => {
-        let timeoutId: ReturnType<typeof setTimeout>;
+        let timeoutId: ReturnType<typeof setTimeout> | undefined;
         let isActive = true;
 
+        const stopSpawning = () => {
+            if (timeoutId !== undefined) {
+                clearTimeout(timeoutId);
+                timeoutId = undefined as any;
+            }
+        };
+
         const spawn = () => {
-            if (!isActive) return;
+            if (!isActive || document.hidden) return;
 
             const randomIndex = Math.floor(Math.random()*textDecorationItems.length);
 
             // get header element height
             let headerElement = headerRef.current;
             const y = headerElement ? 
-            Math.round(Math.random()*headerElement.clientHeight) : 0;
+            Math.round(Math.random()*(headerElement.clientHeight-75)+75) : 0;
             // const y = 0; // FOR DEBUG
 
             const text = textDecorationItems[randomIndex];
+
             spawnTextDecoration(text,
                 Math.round(10+Math.random()*6),
                 Math.round(Math.random()*1000+2000),
@@ -153,14 +162,35 @@ export default function Blog() {
             );
             const delay = Math.round(Math.random()*(maxDelay-minDelay)+minDelay);
 
-            timeoutId = setTimeout(spawn, delay);
+            timeoutId = setTimeout(() => {
+                timeoutId = undefined;
+                spawn();
+            }, delay);
         }
 
-        spawn();
+        const handleActivityChange = () => {
+            if (document.hidden) {
+                stopSpawning();
+            } else if (timeoutId === undefined) {
+                spawn();
+            }
+        };
+
+        document.addEventListener("visibilitychange", handleActivityChange);
+        window.addEventListener("blur", handleActivityChange);
+        window.addEventListener("focus", handleActivityChange);
+
+        if (!document.hidden) {
+            spawn();
+        }
 
         return () => {
             isActive = false;
-            clearTimeout(timeoutId);
+            stopSpawning();
+
+            document.removeEventListener("visibilitychange", handleActivityChange);
+            window.removeEventListener("blur", handleActivityChange);
+            window.removeEventListener("focus", handleActivityChange);
         }
     }
 
@@ -177,69 +207,97 @@ export default function Blog() {
     useEffect(()=>{
         if (textDecorationItems.length === 0) return;
 
+        let stateInterval: ReturnType<typeof setInterval> | undefined;
+        let typeInterval: ReturnType<typeof setInterval> | undefined;
+        
+        const startIntervals = () => {
+            if (stateInterval !== undefined || typeInterval !== undefined) return;
+            stateInterval = setInterval(()=>{
 
-        const stateInterval = setInterval(()=>{
+                setTextDecorationList((prev)=>{
+                    let res = [...prev];
 
-            setTextDecorationList((prev)=>{
-                let res = [...prev];
+                    for (let i = res.length - 1; i >= 0; i--) {
 
-                for (let i = res.length - 1; i >= 0; i--) {
-
-                    // GLOBAL
-                    res[i]["x"] += res[i]["speed"];
+                        // GLOBAL
+                        res[i]["x"] += res[i]["speed"];
 
 
-                    // STATE 2 - when lifespan starts to decrease 
-                    if (res[i]["currState"] === 2) 
-                        res[i]["currLifespan"]++;
-                    
-                    // condition for state 3
-                    if (res[i]["currLifespan"]>res[i]["cooldown"]) {
-                        res[i]["currState"] = 3;
-                    }
-                }
-                return res;
-            });
-        }, 10);
-
-        const typeInterval = setInterval(()=>{
-            setTextDecorationList((prev)=>{
-                let res = [...prev];
-
-                for (let i = res.length-1;i>=0;i--) {
-                    // STATE 1: 'type' text upon insert into array
-                    if (res[i]["currState"] === 1) {
-                        let currText = res[i]["currText"];
-                        res[i]["currText"] += res[i]["text"][currText.length];
-                        if (res[i]["currText"].length >= res[i]["text"].length && res[i]["currText"] == res[i]["text"]) {
-                            res[i]["currState"] = 2;
+                        // STATE 2 - when lifespan starts to decrease 
+                        if (res[i]["currState"] === 2) 
+                            res[i]["currLifespan"]++;
+                        
+                        // condition for state 3
+                        if (res[i]["currLifespan"]>res[i]["cooldown"]) {
+                            res[i]["currState"] = 3;
                         }
                     }
+                    return res;
+                });
+            }, 10);
 
-                    // STATE 3 - delete the text by 'backspacing'
-                    if (res[i]["currState"] === 3) {
-                        let str = res[i]["currText"];
-                        str = str.slice(0,str.length-2);
-                        res[i]["currText"] = str;
-                        if (str.length===0) {
-                            res.splice(i,1);
+            typeInterval = setInterval(()=>{
+                setTextDecorationList((prev)=>{
+                    let res = [...prev];
+
+                    for (let i = res.length-1;i>=0;i--) {
+                        // STATE 1: 'type' text upon insert into array
+                        if (res[i]["currState"] === 1) {
+                            let currText = res[i]["currText"];
+                            res[i]["currText"] += res[i]["text"][currText.length];
+                            if (res[i]["currText"].length >= res[i]["text"].length && res[i]["currText"] == res[i]["text"]) {
+                                res[i]["currState"] = 2;
+                            }
+                        }
+
+                        // STATE 3 - delete the text by 'backspacing'
+                        if (res[i]["currState"] === 3) {
+                            let str = res[i]["currText"];
+                            str = str.slice(0,str.length-1);
+                            res[i]["currText"] = str;
+                            if (str.length===0) {
+                                res.splice(i,1);
+                            }
                         }
                     }
-                }
-                return res;
-            }) 
-        },100);
+                    return res;
+                }) 
+            },100);
+        }
 
-        return () => {
+        const stopIntervals = () => {
             clearInterval(stateInterval);
             clearInterval(typeInterval);
+            
+            stateInterval = undefined as any;
+            typeInterval = undefined as any;
+        }
+
+        const handleActivityChange = () => {
+            if (document.hidden) {
+                stopIntervals();
+            } else {
+                startIntervals();
+            }
+        };
+        
+        if (!document.hidden) {
+            startIntervals();
+        }
+
+        document.addEventListener("visibilitychange", handleActivityChange);
+
+        return () => {
+            stopIntervals();
+
+            document.removeEventListener("visibilitychange", handleActivityChange);
         };
     },[]);
 
     const currBlogsList = blogsList.filter((blog: any)=>{
-                                return tagFilters.length===0 || 
-                                tagFilters.some((tag)=>blog.tags.includes(tag))
-                            });
+        return tagFilters.length===0 || 
+        tagFilters.some((tag)=>blog.tags.includes(tag))
+    });
 
 
     return (
@@ -284,7 +342,7 @@ export default function Blog() {
                                             }
                                         } 
                                         key={`text-${index}`}>
-                                            <p className="font-light opacity-25 whitespace-nowrap">{item.currText}
+                                            <p className="font-light opacity-35 whitespace-nowrap">{item.currText}
                                             </p>
                                             {item.currState !== 2 ? <p className="animate-pulse opacity-50">|</p> : <></>}
                                         </div>
@@ -442,6 +500,9 @@ export default function Blog() {
                 <View.Port />
                 <Preload all/>
             </Canvas>
+            <AdditionalCanvas
+                canvasObj={additionalCanvasCurrTheme}
+            />
         </div>
     );
 }

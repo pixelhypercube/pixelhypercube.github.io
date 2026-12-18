@@ -1,7 +1,7 @@
 "use client"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
-import { additionalCanvasFunctions, additionalCanvasThemes, content, IS_DEBUG, projectSkillsTabsDark, projectSkillsTabsLight, skills } from "./globals";
+import { additionalCanvasCurrTheme, additionalCanvasFunctions, additionalCanvasThemes, content, IS_DEBUG, projectSkillsTabsDark, projectSkillsTabsLight, skills } from "./globals";
 import Chatbot from "./components/Chatbot/Chatbot";
 import Canvas3D from "./components/Canvas3D";
 
@@ -763,10 +763,9 @@ export default function Home() {
                 <View.Port />
                 <Preload all/>
             </Canvas>
-            {/* <AdditionalCanvas
-                canvasFunction={additionalCanvasThemes.christmas}
-                canvasFunctionArgs={[]}
-            /> */}
+            <AdditionalCanvas
+               canvasObj={additionalCanvasCurrTheme}
+            />
         </div>
     )
 }
