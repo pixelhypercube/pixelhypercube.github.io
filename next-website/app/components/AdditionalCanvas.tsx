@@ -31,6 +31,8 @@ export default function AdditionalCanvas({canvasObj, currentTheme} : AdditionalC
     
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
+    const currentThemeRef = useRef(currentTheme);
+
     const handleResize = () => {
         const canvas = canvasRef.current;
         if (!canvas) return;
@@ -48,11 +50,11 @@ export default function AdditionalCanvas({canvasObj, currentTheme} : AdditionalC
         ctx?.setTransform(dpr,0,0,dpr,0,0);
     }
 
-    useEffect(()=>{
-        canvasObj.changeTheme(currentTheme);
+    useEffect(() => {
+        currentThemeRef.current = currentTheme;
 
-        return ()=>console.log("done");
-    },[currentTheme]);
+        canvasObj.changeTheme(currentTheme);
+    }, [currentTheme, canvasObj]);
 
     useEffect(()=>{
         const canvas = canvasRef.current;
@@ -78,8 +80,7 @@ export default function AdditionalCanvas({canvasObj, currentTheme} : AdditionalC
                 if (performance.now()-lastMouseMoveTime.current>50) {
                     mouseSpeed.current = [0,0];
                 }
-
-                canvasObj.render(canvas, mouseCoords.current, mouseSpeed.current, isHovering.current, currentTheme);
+                canvasObj.render(canvas, mouseCoords.current, mouseSpeed.current, isHovering.current, currentThemeRef.current);
             }, 50);
 
             themeSpecificInterval = setInterval(() => {

@@ -1066,6 +1066,10 @@ export const content : Record<any,any> = {
             "blogs":"Blogs",
             "resume":"Download Resume"
         },
+        // FOOTER
+        "footer": {
+            "content":"Made with 🤍 using Next.js & Three.js!",
+        },
         "chatbot": {
             "header_title":"KJ's AI Twin (Beta)",
             "intro_dialog": "Any further inquiries? Ask my AI twin instead!",

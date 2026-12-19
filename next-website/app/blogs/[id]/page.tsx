@@ -12,6 +12,7 @@ import { AArrowDown, AArrowUp, ArrowLeft, Calendar, ChevronsLeftRight, ChevronsR
 import { helperFns } from "../helpers";
 import { useParams } from "next/navigation";
 import AdditionalCanvas from "@/app/components/AdditionalCanvas";
+import FooterComponent from "@/app/components/FooterComponent";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -118,8 +119,8 @@ export default function BlogPiece() {
     const [fontSize, setFontSize] = useState(1); // 0 - small, 1 - medium,  2 - large
     const fontSizeScale = [0.875, 1, 1.125][fontSize];
 
-    const [isNarrow, setIsNarrow] = useState(false);
-    const [windowSize, setWindowSize] = useState(0);
+    const [isNarrow, setIsNarrow] = useState(true);
+    const [windowSize, setWindowSize] =  useState<number | null>(null);
 
     // REFS
     const containerRef = useRef<HTMLDivElement>(null);
@@ -145,16 +146,20 @@ export default function BlogPiece() {
     // CHANGE THE DATA BASED ON CURR SCREEN WIDTH
 
     useEffect(()=>{
-        setWindowSize(window.innerWidth); // set initial size
+        // setWindowSize(window.innerWidth); // set initial size
 
         const handleResize = () => {
             setWindowSize(window.innerWidth);
         }
 
+        handleResize();
+
         window.addEventListener("resize",handleResize);
         
         return () => window.removeEventListener("resize", handleResize);
     },[]);
+
+    const isSmallScreen = windowSize !== null && getCurrWindowSizeIndex(windowSize) < 3;
         
     // APPLY DATA-THEME AND DARK CLASS TO DOCUMENT ROOT
     useEffect(() => {
@@ -183,6 +188,10 @@ export default function BlogPiece() {
     if (!blogInfo) return (<div>
         <h1>Sorry! We are unable to load the blog!</h1>
     </div>);
+
+    // FOOTER
+    const {footer} = content[selectedLanguage];
+    var footerContent = footer["content"];
 
     return (
         <div 
@@ -249,8 +258,8 @@ export default function BlogPiece() {
                 </header>
                 <main
                 style={{
-                    marginLeft:!isNarrow || getCurrWindowSizeIndex(windowSize)<3 ? "10vw" : "20vw",
-                    marginRight:!isNarrow || getCurrWindowSizeIndex(windowSize)<3 ? "10vw" : "20vw",
+                    marginLeft:!isNarrow || isSmallScreen ? "10vw" : "20vw",
+                    marginRight:!isNarrow || isSmallScreen ? "10vw" : "20vw",
                 }}
                 className={`${transitionClasses} mb-12`}>
                     {/* HEADER */}
@@ -264,7 +273,7 @@ export default function BlogPiece() {
                                 callback={setIsNarrow}
                                 callbackArgs={[!isNarrow]}
                                 isDisabled={false}
-                                isHidden={getCurrWindowSizeIndex(windowSize)<3}
+                                isHidden={isSmallScreen}
                                 transitionClasses={transitionClasses}
                                 currentTheme={currentTheme}
                             />
@@ -502,7 +511,7 @@ export default function BlogPiece() {
                                     alt={alt || ""}
                                     width={width}
                                     style={{ width: width ? `${width}px` : undefined, height: "auto" }}
-                                    className={`my-6 ${getCurrWindowSizeIndex(windowSize) <=2 ? "w-full" : "w-3/4"} rounded-xl object-cover`}
+                                    className={`my-6 ${isSmallScreen ? "w-full" : "w-3/4"} rounded-xl object-cover`}
                                     loading="lazy"
                                     />
                                     {alt && (
@@ -536,10 +545,17 @@ This is **bold**, this is *italic*, and this is ~~strikethrough~~.
                     </div>
                 </main>
             </div>
-            <AdditionalCanvas
+            <FooterComponent
+                content={footerContent}
+                currentTheme={currentTheme}
+                transitionClasses={transitionClasses}
+            />
+
+            {/* disable now for users to focus on reading */}
+            {/* <AdditionalCanvas
                 canvasObj={additionalCanvasCurrTheme}
                 currentTheme={currentTheme}
-            />
+            /> */}
         </div>
     )
 }

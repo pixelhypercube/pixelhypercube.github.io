@@ -10,6 +10,7 @@ import Canvas3D from "../components/Canvas3D";
 import CanvasClearer from "../components/CanvasClearner";
 import { X } from "lucide-react";
 import AdditionalCanvas from "../components/AdditionalCanvas";
+import FooterComponent from "../components/FooterComponent";
 
 export default function Blog() {
     // STATES
@@ -299,6 +300,9 @@ export default function Blog() {
         tagFilters.some((tag)=>blog.tags.includes(tag))
     });
 
+    // FOOTER
+    const {footer} = content[selectedLanguage];
+    var footerContent = footer["content"];
 
     return (
         <div 
@@ -485,6 +489,11 @@ export default function Blog() {
                     
                 </div>
             </div>
+            <FooterComponent
+                content={footerContent}
+                currentTheme={currentTheme}
+                transitionClasses={transitionClasses}
+            />
             {/* GLOBAL CANVAS */}
             <Canvas 
                 eventSource={containerRef as React.RefObject<HTMLElement>}

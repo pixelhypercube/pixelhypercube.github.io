@@ -40,6 +40,7 @@ import { useChat } from "@ai-sdk/react";
 import Lenis from "lenis";
 import CanvasClearer from "./components/CanvasClearner";
 import AdditionalCanvas from "./components/AdditionalCanvas";
+import FooterComponent from "./components/FooterComponent";
 
 export default function Home() {
     // STATES
@@ -78,6 +79,8 @@ export default function Home() {
     var educationContent = home["education"];
 
     var footerContent = home["footer"];
+    // const {footer} = currContent;
+    // var footerContent = footer["content"];
 
     const transitionClasses = `transition-all ease-in-out duration-500`;
 
@@ -757,9 +760,11 @@ export default function Home() {
                                 </div>
                             </div>
                         </div>
-                        <div className="mt-10 pb-10">
-                            <p className="italic font-light">{footerContent["bottom"]}</p>
-                        </div>
+                        <FooterComponent
+                            content={footerContent["bottom"]}
+                            currentTheme={currentTheme}
+                            transitionClasses={transitionClasses}
+                        />
                     </footer>
                 </div>
             </div>
