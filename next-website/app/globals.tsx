@@ -174,6 +174,7 @@ export const getCurrWindowSizeIndex = (width: number) : number => {
 }
 
 export interface AdditionalCanvasTheme {
+    changeTheme: (currentTheme: string) => void;
     setup: (canvas: HTMLCanvasElement) => void;
     render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) => void;
     themeSpecificIntervalFunctions: Record<string, (...args: any[]) => void>;
@@ -316,6 +317,10 @@ export class AdditionalCanvasObject {
 
     show() {}
 
+    setColor(color: string) {
+        this.color = color;
+    }
+
     update() {
         this.acc = [this.gravity[0]+this.acc[0], this.gravity[1]+this.acc[1]];
         this.speed = [this.acc[0]+this.speed[0],this.acc[1]+this.speed[1]];
@@ -356,6 +361,10 @@ export class Snow extends AdditionalCanvasObject {
         ];
         this.terminalSpeed = [5,5];
         this.terminalAcc = [1,1];
+    }
+
+    getSnowflakeType() {
+        return this.snowflakeType;
     }
 
     show() {
@@ -420,6 +429,21 @@ export const additionalCanvasThemes = {
     christmas: {
         objects: {
             snowList: [] as Snow[]
+        },
+        changeTheme: (currentTheme: string) => { // changes the color of snowflakes according to theme
+            additionalCanvasThemes.christmas.objects.snowList.forEach((snow)=>{
+                if (currentTheme==="D") {
+                    if (snow.getSnowflakeType()==="dust")
+                        snow.setColor("rgba(255,255,255,0.5)");
+                    else if (snow.getSnowflakeType()==="snowflake")
+                        snow.setColor("rgba(255,255,255,0.2)");
+                } else if (currentTheme==="L") {
+                    if (snow.getSnowflakeType()==="dust")
+                        snow.setColor("rgba(0,0,0,0.5)");
+                    else if (snow.getSnowflakeType()==="snowflake")
+                        snow.setColor("rgba(0,0,0,0.2)");
+                }
+            });
         },
         setup: (canvas: HTMLCanvasElement) => {
             if (!canvas) return;

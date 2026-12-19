@@ -776,6 +776,7 @@ export default function Home() {
             </Canvas>
             <AdditionalCanvas
                canvasObj={additionalCanvasCurrTheme}
+               currentTheme={currentTheme}
             />
         </div>
     )

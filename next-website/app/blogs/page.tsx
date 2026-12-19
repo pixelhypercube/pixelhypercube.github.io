@@ -482,11 +482,7 @@ export default function Blog() {
                         }
                     </main>
 
-                    <footer className={`${currentTheme === "D" ? "bg-stone-800" : "bg-stone-400"} text-center ${transitionClasses} py-12`}>
-                        <p className="italic font-light text-sm opacity-75 m-0">
-                            Made with 🤍 using Next.js & Three.js!
-                        </p>
-                    </footer>
+                    
                 </div>
             </div>
             {/* GLOBAL CANVAS */}
@@ -502,6 +498,7 @@ export default function Blog() {
             </Canvas>
             <AdditionalCanvas
                 canvasObj={additionalCanvasCurrTheme}
+                currentTheme={currentTheme}
             />
         </div>
     );

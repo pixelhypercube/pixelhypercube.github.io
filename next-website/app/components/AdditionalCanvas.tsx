@@ -5,10 +5,11 @@ import { number } from "@elevenlabs/elevenlabs-js/core/schemas";
 interface AdditionalCanvasProps {
     // canvasFunction: Function;
     // canvasFunctionArgs: [];
-    canvasObj: AdditionalCanvasTheme | null
+    canvasObj: AdditionalCanvasTheme | null;
+    currentTheme: string;
 }
 
-export default function AdditionalCanvas({canvasObj} : AdditionalCanvasProps) {
+export default function AdditionalCanvas({canvasObj, currentTheme} : AdditionalCanvasProps) {
     if (canvasObj === null) return;
 
     // MOUSE EVENTS
@@ -46,6 +47,12 @@ export default function AdditionalCanvas({canvasObj} : AdditionalCanvasProps) {
         const ctx = canvas.getContext("2d");
         ctx?.setTransform(dpr,0,0,dpr,0,0);
     }
+
+    useEffect(()=>{
+        canvasObj.changeTheme(currentTheme);
+
+        return ()=>console.log("done");
+    },[currentTheme]);
 
     useEffect(()=>{
         const canvas = canvasRef.current;
