@@ -393,16 +393,27 @@ export default function Home() {
                             <h4>{headerContent["bottom"]}</h4>
                         </div>
                         <div className="w-full my-12 flex justify-center items-center">
-                            <Canvas3D voxelJson={computer} className="h-126 w-full justify-self-center z-11"/>
+                            <Canvas3D voxelJson={computer} canRotate={!isTouchDevice} className="h-126 w-full justify-self-center z-11"/>
                         </div>
                     </header>
                     <main className={`${layoutWidth === "N" ? "xl:w-6/9 w-8/9" : "w-8/9"} mx-8 justify-self-center ${transitionClasses}`}>
                         {/* ABOUT ME */}
                         <div ref={containerAboutMeRef} className="mb-64">
-                            <div className="grid grid-cols-1 lg:grid-cols-2 p-5 gap-12 h-full items-center">
-                                <div className="h-64 shrink-0">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 p-5 gap-8 h-full items-center">
+                                <div className={`${isTouchDevice ? "h-52 w-52" : "h-64 w-64"} p-4 ${currentTheme==="D" ? "bg-stone-800" : "bg-stone-300"} rounded-full justify-self-center shrink-0`}>
                                     <Canvas3D voxelJson={kj}/>
                                 </div>
+                                {/* {
+                                    isTouchDevice ? (
+                                        <div className={`h-52 w-52 p-4 ${currentTheme==="D" ? "bg-stone-800" : "bg-stone-300"} rounded-full justify-self-center shrink-0`}>
+                                            <Canvas3D voxelJson={kj}/>
+                                        </div>
+                                    ) : (
+                                        <div className="h-64 shrink-0">
+                                            <Canvas3D voxelJson={kj}/>
+                                        </div>
+                                    )
+                                } */}
                                 <div className="grid gap-4">
                                     <div className={`${currentTheme === "D" ? "bg-stone-800" : "bg-stone-300"} rounded-4xl p-5 items-center ${transitionClasses}`}>
                                         <div>

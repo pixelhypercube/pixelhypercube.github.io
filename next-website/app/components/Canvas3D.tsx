@@ -128,10 +128,11 @@ interface Canvas3DProps {
     fov?: number;
     autoRotateSpeed?: number;
     camPosition?: [number, number, number];
-    isVisible?: boolean
+    isVisible?: boolean;
+    canRotate?: boolean;
 }
 
-export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, camPosition, isVisible = true} : Canvas3DProps) {
+export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, camPosition, canRotate = true, isVisible = true} : Canvas3DProps) {
     if (!voxelJson?.data) return null;
 
     const sizeClasses = className || "w-full h-full";
@@ -153,7 +154,7 @@ export default function Canvas3D({voxelJson, className, fov, autoRotateSpeed, ca
     return (
         <div className={`${sizeClasses} relative inline-block content-center overflow-hidden`}>
             {isVisible && (
-                <View className={`${sizeClasses} pointer-events-auto inline-block overflow-hidden`}>
+                <View className={`${sizeClasses} ${canRotate ? "pointer-events-auto" : "pointer-events-none"} inline-block overflow-hidden`}>
                     <PerspectiveCamera makeDefault position={camPosition ?? [0, 20, 40]} fov={fov ?? 55} />
 
                     <ambientLight intensity={0.5}/>

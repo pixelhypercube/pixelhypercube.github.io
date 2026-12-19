@@ -416,6 +416,7 @@ export class Snow extends AdditionalCanvasObject {
     }
 }
 export const additionalCanvasThemes = {
+    
     christmas: {
         objects: {
             snowList: [] as Snow[]
