@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useLanguage } from "@/app/components/LanguageContext";
 import Navbar from "@/app/components/Navbar";
-import { content, getCurrWindowSizeIndex } from "@/app/globals";
+import { additionalCanvasCurrTheme, content, getCurrWindowSizeIndex } from "@/app/globals";
 
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -11,6 +11,7 @@ import rehypeRaw from "rehype-raw";
 import { AArrowDown, AArrowUp, ArrowLeft, Calendar, ChevronsLeftRight, ChevronsRightLeft, Download, LucideIcon, Text, Timer, WindArrowDown } from "lucide-react";
 import { helperFns } from "../helpers";
 import { useParams } from "next/navigation";
+import AdditionalCanvas from "@/app/components/AdditionalCanvas";
 
 const downloadFile = (content: string, filename: string, mimeType: string) => {
     const blob = new Blob([content], { type: mimeType });
@@ -535,6 +536,10 @@ This is **bold**, this is *italic*, and this is ~~strikethrough~~.
                     </div>
                 </main>
             </div>
+            <AdditionalCanvas
+                canvasObj={additionalCanvasCurrTheme}
+                currentTheme={currentTheme}
+            />
         </div>
     )
 }

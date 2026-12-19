@@ -79,14 +79,14 @@ export default function AdditionalCanvas({canvasObj, currentTheme} : AdditionalC
                     mouseSpeed.current = [0,0];
                 }
 
-                canvasObj.render(canvas, mouseCoords.current, mouseSpeed.current, isHovering.current);
+                canvasObj.render(canvas, mouseCoords.current, mouseSpeed.current, isHovering.current, currentTheme);
             }, 50);
 
             themeSpecificInterval = setInterval(() => {
                 Object.values(canvasObj.themeSpecificIntervalFunctions).forEach((cb) => {
                     cb(canvas, ctx);
                 });
-            }, 1000);
+            }, canvasObj.settings.intervalDelay);
         };
 
         const stopIntervals = () => {

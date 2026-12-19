@@ -173,10 +173,15 @@ export const getCurrWindowSizeIndex = (width: number) : number => {
     return 0;
 }
 
+interface AdditionalCanvasSettings {
+    intervalDelay?: number;
+}
+
 export interface AdditionalCanvasTheme {
     changeTheme: (currentTheme: string) => void;
+    settings: AdditionalCanvasSettings & Record<string, any>;
     setup: (canvas: HTMLCanvasElement) => void;
-    render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) => void;
+    render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean, currentTheme: string) => void;
     themeSpecificIntervalFunctions: Record<string, (...args: any[]) => void>;
 }
 
@@ -425,10 +430,198 @@ export class Snow extends AdditionalCanvasObject {
     }
 }
 export const additionalCanvasThemes = {
-    
+    cgl: {
+        objects: {
+            grid:[] as number[][], // binary matrix
+            opacityGrid: [] as number[][],
+            gridWidth:3,
+            gridHeight:3,
+        },
+        settings: {
+            intervalDelay:100,
+        },
+        mouseEvents: {
+            onClick: (e: MouseEvent, canvas:HTMLCanvasElement) => {
+                const x = e.clientX;
+                const y = e.clientY;
+
+                const { width, height } = canvas;
+                const { grid, gridWidth, gridHeight } = additionalCanvasThemes.cgl.objects;
+                
+                const xIndex = x * (width/gridWidth);
+                const yIndex = y * (height/gridHeight);
+
+                grid[yIndex][xIndex] = (grid[yIndex][xIndex]===0) ? 1 : 0;
+            }
+        },
+        changeTheme:(currentTheme: string) => {},
+        themeSpecificIntervalFunctions: {
+            updateBoard: (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+                let { grid } = additionalCanvasThemes.cgl.objects;
+                
+                if (grid.length===0) return;
+
+                const rows = grid.length, cols = grid[0].length;
+
+                const nextGrid = Array.from({length:rows},()=>new Array(cols).fill(0));
+                const dirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                
+                for (let i = 0;i<rows;i++) {
+                    for (let j = 0;j<cols;j++) {
+                        let adjCount = 0;
+
+                        for (const [dx,dy] of dirs) {
+                            const nx = j+dx;
+                            const ny = i+dy;
+                            if (
+                                nx>=0 && nx<cols &&
+                                ny>=0 && ny<rows
+                            ) {
+                                adjCount += grid[ny][nx];
+                            }
+                        }
+
+                        if (grid[i][j] === 1) {
+                            nextGrid[i][j] = (adjCount === 2 || adjCount === 3) ? 1 : 0;
+                        } else {
+                            nextGrid[i][j] = (adjCount === 3) ? 1 : 0;
+                        }
+                    }
+                }
+
+                additionalCanvasThemes.cgl.objects.grid = nextGrid;
+            },
+
+            spawnRandomGlider:(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, probability = 0.1) => {
+                if (Math.random()>probability) return;
+
+                let { grid } = additionalCanvasThemes.cgl.objects;
+                
+                if (grid.length===0 && grid.flat().reduce((a,b)=>a+b,0)>100) return;
+
+                const rows = grid.length, cols = grid[0].length;
+
+                const patternsList = [
+                    [
+                        [0, 1, 0],
+                        [0, 0, 1],
+                        [1, 1, 1]
+                    ],
+                    [
+                        [0, 1, 0],
+                        [1, 0, 0],
+                        [1, 1, 1]
+                    ],
+                    [
+                        [1, 1, 1],
+                        [0, 0, 1],
+                        [0, 1, 0]
+                    ],
+                    [
+                        [1, 1, 1],
+                        [1, 0, 0],
+                        [0, 1, 0]
+                    ]
+                ]
+                const pattern = patternsList[Math.floor(Math.random()*patternsList.length)];
+
+                const patternHeight = pattern.length;
+                const patternWidth = pattern[0].length;
+
+                // ensure the pattern fits within the board
+                if (rows<patternHeight || cols< patternWidth) return;
+
+                const y = Math.floor(Math.random() * (rows-patternHeight + 1));
+                const x = Math.floor(Math.random() * (cols-patternWidth + 1));
+
+                for (let i = 0; i < patternHeight; i++) {
+                    for (let j = 0; j < patternWidth; j++) {
+                        if (pattern[i][j] === 1) {
+                            grid[y+i][x+j] = 1;
+                        }
+                    }
+                }
+            }
+        },
+        setup:(canvas: HTMLCanvasElement) => {
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            // run async to get proper width and height of updated canvas
+
+            setTimeout(()=>{
+                // get canvas height and wdith
+                const { width, height } = canvas;
+                
+                const { gridWidth, gridHeight } = additionalCanvasThemes.cgl.objects;
+                // generate the grid
+
+                const rows = Math.floor(height/gridHeight);
+                const cols = Math.floor(width/gridWidth);
+
+                additionalCanvasThemes.cgl.objects.grid = Array.from(
+                    { length: rows },
+                    () => new Array(cols).fill(0)
+                );
+
+                additionalCanvasThemes.cgl.objects.opacityGrid =
+                    Array.from({ length: rows }, () => new Array(cols).fill(0));
+                // for (let i = 0;i<rows;i++) {
+                //     for (let j = 0;j<cols;j++) {
+                //         if (Math.random()<0.01) {
+                //             additionalCanvasThemes.cgl.objects.grid[i][j] = 1;
+                //         }
+                //     }
+                // }
+            });
+        },
+        render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean, currentTheme: string) => {
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            const { drawRect, clearCanvas } = additionalCanvasFunctions;
+
+            clearCanvas(ctx);
+
+            const { grid, opacityGrid, gridWidth, gridHeight } =
+                additionalCanvasThemes.cgl.objects;
+
+            const fadeSpeed = 0.5;
+            // console.log(opacityGrid.filter(row=>row.some((value)=>value!==0)))
+
+            for (let i = 0;i<grid.length;i++) {
+                for (let j = 0;j<grid[0].length;j++) {
+                    const targetOpacity = grid[i][j] === 1 ? 1 : 0;
+
+                    opacityGrid[i][j] +=
+                        (targetOpacity - opacityGrid[i][j]) * fadeSpeed;
+
+                    const opacity = opacityGrid[i][j] * 0.1;
+
+                    if (opacity < 0.001) continue;
+
+                    drawRect(
+                        ctx,
+                        j*gridWidth,
+                        i*gridHeight,
+                        gridWidth,
+                        gridHeight,
+                        currentTheme === "D"
+                        ? `rgba(255,255,255,${opacity})`
+                        : `rgba(0,0,0,${opacity})`
+                    );
+                }
+            }
+        }
+    },
     christmas: {
         objects: {
             snowList: [] as Snow[]
+        },
+        settings: {
+            intervalDelay:50,
         },
         changeTheme: (currentTheme: string) => { // changes the color of snowflakes according to theme
             additionalCanvasThemes.christmas.objects.snowList.forEach((snow)=>{
@@ -506,7 +699,7 @@ export const additionalCanvasThemes = {
                 }
             },
         },
-        render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean) => {
+        render: (canvas: HTMLCanvasElement, mouseCoords: [number, number], mouseSpeed: [number, number], isHovering: boolean, currentTheme: string) => {
             const ctx = canvas.getContext("2d");
             if (!ctx) return;
 
@@ -534,8 +727,9 @@ export const additionalCanvasThemes = {
 
 
 // accessible by new Date().getMonth()
+
 export const additionalCanvasThemeMonthsSelection = [
-    null, // Jan
+    additionalCanvasThemes.cgl, // Jan
     null, // Feb
     null, // Mar
     null, // Apr
@@ -546,7 +740,8 @@ export const additionalCanvasThemeMonthsSelection = [
     null, // Sep
     null, // Oct
     null, // Nov
-    additionalCanvasThemes.christmas, // Dec
+    // additionalCanvasThemes.christmas, // Dec
+    additionalCanvasThemes.christmas
 ]; // depending on the month - null -> theme coming soon
 
 export const additionalCanvasCurrTheme = additionalCanvasThemeMonthsSelection[new Date().getMonth()];
